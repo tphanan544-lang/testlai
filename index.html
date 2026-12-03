@@ -429,7 +429,7 @@ th { background: #f8fafc; font-weight: 700; color: #334155; }
     <section id="tab-practice" class="panel">
       <div class="card">
         <div class="card-title">📚 Ôn tập & Tra cứu Ngân hàng Câu hỏi</div>
-        <div class="grid-4" style="margin-bottom:14px">
+        <div class="grid-3" style="margin-bottom:12px">
           <div>
             <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Lọc theo Chuyên đề / Chức danh</label>
             <select id="pracFilter" class="form-control" onchange="pracPage=1;renderPractice()"></select>
@@ -449,9 +449,20 @@ th { background: #f8fafc; font-weight: 700; color: #334155; }
               <option value="study">Đọc ôn (hiện sẵn đáp án đúng)</option>
             </select>
           </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px">
           <div>
             <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Tìm kiếm từ khóa</label>
             <input type="text" id="pracSearch" class="form-control" placeholder="VD: áp suất, FGD, 278..." oninput="pracPage=1;renderPractice()">
+          </div>
+          <div>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Số câu hiển thị mỗi trang</label>
+            <select id="pracPerPage" class="form-control" onchange="pracPage=1;renderPractice()">
+              <option value="0" selected>Hiển thị đầy đủ tất cả câu hỏi</option>
+              <option value="50">50 câu / trang</option>
+              <option value="100">100 câu / trang</option>
+              <option value="20">20 câu / trang</option>
+            </select>
           </div>
         </div>
         <div id="pracInfo" style="font-size:13px;color:var(--muted);margin-bottom:12px"></div>
@@ -1308,14 +1319,21 @@ const pracAnswers = {};
 function renderPractice() {
   const list = getPracticeList();
   const mode = document.getElementById('pracMode').value;
-  const totalPages = Math.max(1, Math.ceil(list.length / PRAC_PER_PAGE));
+  const perPage = parseInt(document.getElementById('pracPerPage')?.value ?? '0', 10);
+  const showAll = (perPage <= 0);
+  const totalPages = showAll ? 1 : Math.max(1, Math.ceil(list.length / perPage));
   if (pracPage > totalPages) pracPage = totalPages;
 
-  const start = (pracPage - 1) * PRAC_PER_PAGE;
-  const slice = list.slice(start, start + PRAC_PER_PAGE);
+  const start = showAll ? 0 : (pracPage - 1) * perPage;
+  const slice = showAll ? list : list.slice(start, start + perPage);
   const flags = new Set(getMeta('flags', []));
 
-  document.getElementById('pracInfo').textContent = `Tìm thấy ${list.length.toLocaleString('vi-VN')} câu hỏi • Trang ${pracPage}/${totalPages}`;
+  if (showAll) {
+    document.getElementById('pracInfo').textContent = `Hiển thị đầy đủ ${list.length.toLocaleString('vi-VN')} / ${list.length.toLocaleString('vi-VN')} câu hỏi`;
+  } else {
+    const endIdx = Math.min(list.length, start + slice.length);
+    document.getElementById('pracInfo').textContent = `Hiển thị câu ${start + 1}–${endIdx} / ${list.length.toLocaleString('vi-VN')} câu hỏi • Trang ${pracPage}/${totalPages}`;
+  }
 
   if (slice.length === 0) {
     document.getElementById('pracList').innerHTML = `<div class="alert alert-info">Không có câu hỏi nào khớp điều kiện lọc.</div>`;
@@ -1351,11 +1369,21 @@ function renderPractice() {
     </div>`;
   }).join('');
 
-  document.getElementById('pracPagination').innerHTML = `
-    <button class="btn btn-ghost" ${pracPage<=1?'disabled':''} onclick="pracPage--;renderPractice();window.scrollTo(0,0)">← Trang trước</button>
-    <span style="font-weight:600;font-size:13.5px">Trang ${pracPage} / ${totalPages}</span>
-    <button class="btn btn-ghost" ${pracPage>=totalPages?'disabled':''} onclick="pracPage++;renderPractice();window.scrollTo(0,0)">Trang sau →</button>
-  `;
+  if (showAll) {
+    document.getElementById('pracPagination').innerHTML = `
+      <button class="btn btn-outline" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Lên đầu trang (Đã hiển thị đủ ${list.length.toLocaleString('vi-VN')} câu)</button>
+    `;
+  } else {
+    let pageOpts = '';
+    for (let p = 1; p <= totalPages; p++) {
+      pageOpts += `<option value="${p}" ${p===pracPage?'selected':''}>Trang ${p}/${totalPages}</option>`;
+    }
+    document.getElementById('pracPagination').innerHTML = `
+      <button class="btn btn-ghost" ${pracPage<=1?'disabled':''} onclick="pracPage--;renderPractice();window.scrollTo(0,0)">← Trang trước</button>
+      <select class="form-control" style="width:auto;padding:8px 12px" onchange="pracPage=parseInt(this.value,10);renderPractice();window.scrollTo(0,0)">${pageOpts}</select>
+      <button class="btn btn-ghost" ${pracPage>=totalPages?'disabled':''} onclick="pracPage++;renderPractice();window.scrollTo(0,0)">Trang sau →</button>
+    `;
+  }
 }
 
 function pickPrac(qid, letter) {
