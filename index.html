@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: http://localhost:*;">
+<title>Hệ thống Thi & Ôn tập Trực tuyến — PXVH NMNĐ Vĩnh Tân 4</title>
+<style>
+:root {
+  --primary: #0f4c81;
+  --primary-dark: #09355c;
+  --primary-light: #e8f1fa;
+  --accent: #e67e22;
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --warning: #d97706;
+  --warning-bg: #fef3c7;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+button { cursor: pointer; font-family: inherit; }
+input, select { font-family: inherit; }
+
+@media print {
+  body { display: none !important; }
+}
+
+/* Watermark Overlay */
+#watermarkLayer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  overflow: hidden; opacity: 0.055; display: none;
+}
+
+/* Lock Screen */
+#lockScreen {
+  position: fixed; inset: 0; z-index: 999;
+  background: linear-gradient(135deg, #07223b 0%, #0f4c81 55%, #1d6fa5 100%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  overflow-y: auto;
+}
+.lock-card {
+  background: #fff; border-radius: 18px; width: 100%; max-width: 440px;
+  padding: 32px 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+  text-align: center; margin: auto;
+}
+.lock-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--primary-light); color: var(--primary);
+  font-weight: 700; font-size: 11.5px; padding: 5px 12px; border-radius: 999px;
+  margin-bottom: 14px; letter-spacing: 0.3px;
+}
+.lock-card h1 { font-size: 21px; color: var(--primary-dark); margin-bottom: 6px; }
+.lock-card p.sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.input-group { text-align: left; margin-bottom: 14px; }
+.input-group label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+.pw-wrap { position: relative; }
+.pw-wrap input, .nick-input {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+  border-radius: 10px; font-size: 14.5px; outline: none; transition: 0.2s;
+}
+.pw-wrap input { padding-right: 48px; }
+.pw-wrap input:focus, .nick-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,76,129,0.12); }
+.pw-toggle {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 4px 6px;
+}
+
+.dest-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+}
+.dest-btn {
+  padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: #f8fafc; color: #334155; font-size: 13px; font-weight: 700; transition: 0.15s;
+}
+.dest-btn.active {
+  background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary);
+}
+
+.dot {
+  width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+}
+.dot-on { background: var(--success); box-shadow: 0 0 0 3px rgba(22,163,74,0.22); animation: pulseDot 1.8s infinite; }
+.dot-off { background: #94a3b8; }
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(22,163,74,0.25); }
+  50% { box-shadow: 0 0 0 5px rgba(22,163,74,0.08); }
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 16px; border-radius: 10px; border: none; font-weight: 600;
+  font-size: 13.5px; transition: 0.18s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-outline:hover { background: var(--primary-light); }
+.btn-ghost { background: #f1f5f9; color: #334155; }
+.btn-ghost:hover { background: #e2e8f0; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #15803d; }
+.btn-warn { background: var(--warning); color: #fff; }
+.btn-warn:hover { background: #b45309; }
+.btn-full { width: 100%; }
+.lock-status {
+  margin-top: 10px; font-size: 12.5px; min-height: 18px; border-radius: 8px;
+}
+.lock-status.err { color: var(--danger); background: var(--danger-bg); padding: 8px 12px; }
+.lock-status.ok { color: var(--success); background: var(--success-bg); padding: 8px 12px; }
+.lock-status.info { color: var(--primary); background: var(--primary-light); padding: 8px 12px; }
+.lock-fallback {
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border);
+  font-size: 12px; color: var(--muted); text-align: center;
+}
+.lock-fallback label {
+  display: inline-block; margin-top: 5px; color: var(--primary); font-weight: 600;
+  cursor: pointer; text-decoration: underline;
+}
+
+/* Header & Nav */
+#app { display: none; min-height: 100vh; flex-direction: column; position: relative; }
+header {
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+  color: #fff; padding: 12px 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  position: sticky; top: 0; z-index: 50;
+}
+.header-inner {
+  max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.16);
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;
+}
+.brand h2 { font-size: 15.5px; font-weight: 700; line-height: 1.2; }
+.brand span { font-size: 11.5px; opacity: 0.85; }
+.header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.user-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+  color: #fff; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.nav-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.nav-tab {
+  background: rgba(255,255,255,0.12); color: #fff; border: none;
+  padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  transition: 0.15s;
+}
+.nav-tab:hover { background: rgba(255,255,255,0.22); }
+.nav-tab.active { background: #fff; color: var(--primary-dark); }
+
+/* Container & Cards */
+main { max-width: 1240px; width: 100%; margin: 18px auto; padding: 0 16px 44px; flex: 1; position: relative; z-index: 1; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 16px;
+}
+.card-title { font-size: 16.5px; font-weight: 700; color: var(--primary-dark); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+.stat-box {
+  background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+  padding: 13px 15px;
+}
+.stat-box .lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.stat-box .val { font-size: 22px; font-weight: 800; color: var(--primary-dark); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+.form-control {
+  width: 100%; padding: 9.5px 12px; border: 1.5px solid var(--border);
+  border-radius: 9px; font-size: 14px; background: #fff; color: var(--text);
+}
+.form-control:focus { outline: none; border-color: var(--primary); }
+
+/* Tables & Badges */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: #f8fafc; font-weight: 700; color: #334155; }
+.table-wrap { overflow-x: auto; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700;
+}
+.badge-blue { background: var(--primary-light); color: var(--primary); }
+.badge-green { background: var(--success-bg); color: var(--success); }
+.badge-red { background: var(--danger-bg); color: var(--danger); }
+.badge-amber { background: var(--warning-bg); color: var(--warning); }
+.badge-gray { background: #f1f5f9; color: #475569; }
+
+/* Progress Bar */
+.prog-card {
+  background: linear-gradient(135deg, #f8fbff 0%, #eef6ff 100%);
+  border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+}
+.prog-track {
+  height: 10px; background: #dbeafe; border-radius: 999px; overflow: hidden; margin: 9px 0;
+}
+.prog-fill {
+  height: 100%; background: linear-gradient(90deg, var(--primary), var(--success));
+  border-radius: 999px; transition: width 0.3s ease;
+}
+
+/* Protected Question Text */
+.protected-content {
+  -webkit-user-select: none; user-select: none;
+}
+
+/* Exam Workspace */
+.exam-layout { display: grid; grid-template-columns: 1fr 290px; gap: 18px; align-items: start; }
+@media (max-width: 960px) { .exam-layout { grid-template-columns: 1fr; } }
+.exam-topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.timer-pill {
+  font-size: 18px; font-weight: 800; color: var(--primary-dark);
+  background: var(--primary-light); padding: 6px 14px; border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.timer-pill.urgent { background: var(--danger-bg); color: var(--danger); }
+
+.q-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.q-text { font-size: 16.5px; font-weight: 600; color: var(--text); margin-bottom: 18px; white-space: pre-line; }
+.opt-list { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn {
+  display: flex; align-items: flex-start; gap: 12px; text-align: left;
+  padding: 13px 15px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: #fff; transition: 0.15s; font-size: 14.5px; color: var(--text);
+}
+.opt-btn:hover { border-color: var(--primary); background: #f8fbff; }
+.opt-btn.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+.opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #14532d; font-weight: 600; }
+.opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #7f1d1d; }
+.opt-key {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 7px;
+  background: #f1f5f9; color: #334155; font-weight: 800; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+}
+.opt-btn.selected .opt-key { background: var(--primary); color: #fff; }
+.opt-btn.correct .opt-key { background: var(--success); color: #fff; }
+.opt-btn.wrong .opt-key { background: var(--danger); color: #fff; }
+
+.palette-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.pal-item {
+  height: 34px; border-radius: 7px; border: 1.5px solid var(--border);
+  background: #fff; font-size: 12.5px; font-weight: 700; color: #475569;
+  position: relative;
+}
+.pal-item.current { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15,76,129,0.22); }
+.pal-item.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+.pal-item.flagged::after {
+  content: ""; position: absolute; top: 2px; right: 2px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+}
+
+/* Practice Category Sub-Tabs & Pills */
+.sub-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+  padding-bottom: 12px; border-bottom: 1.5px solid var(--border);
+}
+.sub-tab {
+  padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: #f8fafc; color: #334155; font-size: 13.5px; font-weight: 700; transition: 0.16s;
+}
+.sub-tab:hover { border-color: var(--primary); color: var(--primary); background: #fff; }
+.sub-tab.active {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(15, 76, 129, 0.2);
+}
+.pill-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.topic-pill {
+  padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: #fff; color: #334155; font-size: 13px; font-weight: 600; transition: 0.15s;
+}
+.topic-pill:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+.topic-pill.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+
+/* Practice Item */
+.prac-item {
+  border: 1px solid var(--border); border-radius: 10px; padding: 15px;
+  margin-bottom: 12px; background: #fff;
+}
+.prac-item.item-seen { border-left: 4px solid var(--success); }
+.prac-item .opt-btn { padding: 9px 12px; font-size: 14px; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+.dropzone {
+  border: 2px dashed #94a3b8; border-radius: 12px; padding: 24px;
+  text-align: center; background: #f8fafc; cursor: pointer; transition: 0.2s;
+}
+.dropzone:hover, .dropzone.drag { border-color: var(--primary); background: var(--primary-light); }
+.alert {
+  padding: 11px 14px; border-radius: 10px; font-size: 13.5px; margin-bottom: 14px;
+}
+.alert-info { background: var(--primary-light); color: var(--primary-dark); }
+.alert-warn { background: var(--warning-bg); color: #92400e; }
+.alert-ok { background: var(--success-bg); color: #166534; }
+.alert-err { background: var(--danger-bg); color: #991b1b; }
+</style>
+</head>
+<body>
+
+<div id="watermarkLayer"></div>
+
+<!-- ==================== LOCK SCREEN ==================== -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-badge">🔒 AES-256-GCM • BẢO MẬT PHIÊN RAM • NỘI BỘ EVN</div>
+    <h1>PXVH — NMNĐ Vĩnh Tân 4</h1>
+    <p class="sub">Nhập <strong>Nickname</strong> để lưu tiến độ ôn tập không lặp câu cũ và <strong>Mật khẩu nội bộ</strong> để giải mã ngân hàng câu hỏi.</p>
+
+    <div class="input-group">
+      <label for="loginNickname">Nickname của bạn</label>
+      <input type="text" id="loginNickname" class="nick-input" list="savedNickList" placeholder="VD: TuanAnh_Ca1, Minh_LoTruong..." maxlength="32" autocomplete="username">
+      <datalist id="savedNickList"></datalist>
+    </div>
+
+    <div class="input-group">
+      <label for="unlockPassword">Mật khẩu nội bộ</label>
+      <div class="pw-wrap">
+        <input type="password" id="unlockPassword" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+        <button type="button" class="pw-toggle" onclick="togglePw('unlockPassword', this)">Hiện</button>
+      </div>
+    </div>
+
+    <div class="input-group" style="margin-bottom:10px">
+      <label>Chế độ vào nhanh</label>
+      <div class="dest-switch">
+        <button type="button" class="dest-btn active" id="destExamBtn" onclick="setLoginDest('exam')">📝 Vào Thi thử</button>
+        <button type="button" class="dest-btn" id="destPracticeBtn" onclick="setLoginDest('practice')">📚 Vào Ôn tập</button>
+      </div>
+    </div>
+
+    <button id="btnUnlock" class="btn btn-primary btn-full" style="padding:12px;font-size:14.5px" onclick="handleUnlock()">🔓 Mở khóa & Đăng nhập</button>
+    <div id="lockStatus" class="lock-status"></div>
+
+    <div class="lock-fallback" id="manualEncBox">
+      <span>Đang tải gói mã hóa <code>data.enc</code>...</span><br>
+      <label>
+        Hoặc chọn file data.enc từ máy (nếu mở offline)
+        <input type="file" id="manualEncFile" accept=".enc,.json" style="display:none" onchange="loadLocalEncFile(event)">
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="app">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">VT4</div>
+        <div>
+          <h2>Thi & Ôn tập PXVH — NMNĐ Vĩnh Tân 4</h2>
+          <span id="headerBankInfo">Ngân hàng: 0 câu hỏi • Bảo mật v3.0</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="user-chip" id="headerUserChip" title="Thời gian đang online phiên hiện tại">
+          <span class="dot dot-on"></span>
+          <span id="hdrNick">--</span>
+          <span style="opacity:0.7">•</span>
+          <span id="hdrOnlineTimer">00:00:00</span>
+        </div>
+        <button class="nav-tab" style="background:rgba(220,38,38,0.85)" onclick="lockSession('Đã đăng xuất và xóa dữ liệu giải mã khỏi bộ nhớ.')" title="Khóa ứng dụng & Đổi Nickname">🔒 Khóa</button>
+      </div>
+      <nav class="nav-tabs" style="width:100%;margin-top:2px">
+        <button class="nav-tab active" data-tab="exam" onclick="switchTab('exam')">📝 Thi thử</button>
+        <button class="nav-tab" data-tab="practice" onclick="switchTab('practice')">📚 Ôn tập & Tra cứu</button>
+        <button class="nav-tab" data-tab="online" onclick="switchTab('online')">👥 Online (<span id="navOnlineCnt">1</span>)</button>
+        <button class="nav-tab" data-tab="history" onclick="switchTab('history')">📊 Lịch sử thi</button>
+        <button class="nav-tab" data-tab="admin" onclick="switchTab('admin')">🔐 Quản trị & Bảo mật</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========== TAB 1: EXAM ========== -->
+    <section id="tab-exam" class="panel active">
+      <div id="examSetupView">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">⚙️ Thiết lập đề thi chuẩn PXVH</div>
+            <div class="form-row">
+              <label for="selRole">Chức danh dự thi (17 chức danh Nhóm Trực tiếp SX)</label>
+              <select id="selRole" class="form-control" onchange="renderMatrixPreview()"></select>
+            </div>
+            <div class="form-row">
+              <label for="selExamType">Hình thức thi</label>
+              <select id="selExamType" class="form-control" onchange="renderMatrixPreview()">
+                <option value="sat_hach">Thi chức danh / Thi sát hạch hằng năm (Đạt ≥ 70/100)</option>
+                <option value="giu_bac">Thi giữ bậc thợ bậc thấp — QĐ 694/QĐ-EVN (Đạt ≥ 80/100)</option>
+                <option value="nang_bac">Thi nâng bậc thợ bậc thấp (Đạt ≥ 70/100)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label>Phân bổ 12 câu Lĩnh vực An toàn (20% — tổng phải bằng 12 câu)</label>
+              <div class="grid-3">
+                <div>
+                  <label style="font-size:12px;color:var(--muted)">An toàn Điện</label>
+                  <input type="number" id="inpAtd" class="form-control" value="12" min="0" max="12" onchange="syncSafety()">
+                </div>
+                <div>
+                  <label style="font-size:12px;color:var(--muted)">ATVSLĐ</label>
+                  <input type="number" id="inpAtvsld" class="form-control" value="0" min="0" max="12" onchange="syncSafety()">
+                </div>
+                <div>
+                  <label style="font-size:12px;color:var(--muted)">An toàn Hóa chất</label>
+                  <input type="number" id="inpAthc" class="form-control" value="0" min="0" max="12" onchange="syncSafety()">
+                </div>
+              </div>
+              <div id="safetyWarn" style="font-size:12.5px;color:var(--danger);margin-top:4px;display:none">Tổng số câu An toàn nên bằng 12 câu!</div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-row">
+                <label for="inpMinutes">Thời gian làm bài (phút)</label>
+                <input type="number" id="inpMinutes" class="form-control" value="60" min="10" max="180">
+              </div>
+              <div class="form-row" style="display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding-bottom:4px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0">
+                  <input type="checkbox" id="chkShuffleQuestions" checked style="width:17px;height:17px">
+                  Tự đảo thứ tự câu hỏi
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0">
+                  <input type="checkbox" id="chkShuffleOpts" checked style="width:17px;height:17px">
+                  Tự đảo thứ tự đáp án A/B/C/D
+                </label>
+              </div>
+            </div>
+
+            <div id="setupAlert"></div>
+            <button class="btn btn-primary btn-full" style="padding:13px;font-size:15px" onclick="startExam()">🚀 Bắt đầu làm bài thi (60 câu)</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>📋 Cấu trúc đề thi chi tiết</span>
+              <span id="passBadge" class="badge badge-blue">Đạt: 70/100</span>
+            </div>
+            <div class="table-wrap" id="matrixTableWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Exam View -->
+      <div id="examRunView" style="display:none">
+        <div class="exam-topbar">
+          <div>
+            <div id="examHeaderTitle" style="font-weight:700;font-size:15.5px;color:var(--primary-dark)"></div>
+            <div id="examHeaderSub" style="font-size:12.5px;color:var(--muted)"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div id="timerDisplay" class="timer-pill">60:00</div>
+            <button class="btn btn-success" onclick="confirmSubmitExam()">Nộp bài</button>
+            <button class="btn btn-ghost" onclick="exitExam()">Thoát</button>
+          </div>
+        </div>
+
+        <div class="exam-layout">
+          <div class="card protected-content" oncontextmenu="return false">
+            <div class="q-meta">
+              <span id="curQNum" class="badge badge-blue">Câu 1 / 60</span>
+              <span id="curQTopic" class="badge badge-amber">Chuyên đề</span>
+              <button id="btnFlagQ" class="btn btn-ghost" style="margin-left:auto;padding:5px 11px;font-size:12.5px" onclick="toggleFlagCurrent()">🚩 Đánh dấu xem lại</button>
+            </div>
+            <div id="curQText" class="q-text"></div>
+            <div id="curQOpts" class="opt-list"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:22px;gap:10px">
+              <button class="btn btn-ghost" onclick="navQ(-1)">← Câu trước</button>
+              <button class="btn btn-primary" onclick="navQ(1)">Câu tiếp →</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:16px">
+            <div style="font-weight:700;font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between">
+              <span>Danh sách câu hỏi</span>
+              <span id="answeredCount" style="color:var(--primary)">0/60</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">
+              Xanh: Đã chọn • Chấm cam: Đánh dấu
+            </div>
+            <div id="paletteGrid" class="palette-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result & Review View -->
+      <div id="examResultView" style="display:none">
+        <div class="card">
+          <div class="card-title">
+            <span>🎯 Kết quả bài thi</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="resetToSetup()">Thi đề mới</button>
+            </div>
+          </div>
+          <div id="resSummaryGrid" class="grid-4" style="margin-bottom:16px"></div>
+          <div class="table-wrap" id="resBreakdownWrap"></div>
+        </div>
+
+        <div class="card protected-content" oncontextmenu="return false">
+          <div class="card-title">
+            <span>🔍 Xem chi tiết đáp án</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-ghost" onclick="renderReviewList('all')">Tất cả</button>
+              <button class="btn btn-danger" onclick="renderReviewList('wrong')">Câu làm sai</button>
+              <button class="btn btn-outline" onclick="renderReviewList('flagged')">Câu đánh dấu</button>
+            </div>
+          </div>
+          <div id="reviewListWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: PRACTICE ========== -->
+    <section id="tab-practice" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📚 Ôn tập thông minh theo Nickname</span>
+          <span id="pracUserBadge" class="badge badge-blue">👤 --</span>
+        </div>
+
+        <div class="sub-tabs" role="tablist">
+          <button type="button" class="sub-tab active" data-cat="role" onclick="setPracCategory('role')">👷 Chức danh (Chuyên môn PXVH)</button>
+          <button type="button" class="sub-tab" data-cat="common" onclick="setPracCategory('common')">🛡️ Phần chung & An toàn (Tách riêng)</button>
+          <button type="button" class="sub-tab" data-cat="all" onclick="setPracCategory('all')">🔎 Tra cứu toàn bộ ngân hàng</button>
+        </div>
+
+        <!-- Chức danh -->
+        <div id="pracRoleControls" class="grid-2" style="margin-bottom:12px">
+          <div>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Chọn Chức danh vận hành (thuần chuyên môn)</label>
+            <select id="pracRoleSelect" class="form-control" onchange="onPracFilterChange()"></select>
+          </div>
+          <div>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Phạm vi chuyên môn của chức danh</label>
+            <select id="pracRoleScope" class="form-control" onchange="onPracFilterChange()">
+              <option value="main" selected>Chỉ chuyên môn chính của chức danh này</option>
+              <option value="with_related">Chuyên môn chính + Chuyên môn liên quan (theo đề thi)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Phần chung -->
+        <div id="pracCommonControls" style="display:none;margin-bottom:12px">
+          <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:7px">Chọn riêng từng chuyên đề Phần chung / An toàn:</label>
+          <div id="pracCommonPills" class="pill-bar"></div>
+        </div>
+
+        <!-- Thanh tiến độ Nickname -->
+        <div id="pracProgressCard" class="prog-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <strong id="progTitle" style="color:var(--primary-dark);font-size:14px">Tiến độ ôn tập chuyên đề hiện tại</strong>
+              <div id="progStatsText" style="font-size:12.5px;color:#334155;margin-top:2px">Đang tải...</div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" style="padding:7px 12px;font-size:12.5px" onclick="loadNextUnseenBatch()">⏭️ Tải câu mới chưa làm</button>
+              <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:12.5px" onclick="resetCurrentScopeProgress()">🔄 Ôn lại từ đầu mục này</button>
+            </div>
+          </div>
+          <div class="prog-track"><div id="progBarFill" class="prog-fill" style="width:0%"></div></div>
+        </div>
+
+        <!-- Thanh lọc chung -->
+        <div class="grid-4" style="margin-bottom:12px">
+          <div>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Tập câu hỏi (Tránh lặp câu cũ)</label>
+            <select id="pracSubset" class="form-control" onchange="onPracFilterChange()">
+              <option value="unseen" selected>🆕 Câu chưa làm (Tránh lặp cũ)</option>
+              <option value="unmastered">🎯 Chưa nắm vững (Mới + Làm sai)</option>
+              <option value="all">📚 Tất cả câu hỏi</option>
+              <option value="seen">✅ Câu đã từng làm</option>
+              <option value="wrong">❌ Câu từng làm sai</option>
+              <option value="flagged">🚩 Câu đã đánh dấu</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Chế độ hiển thị</label>
+            <select id="pracMode" class="form-control" onchange="renderPractice()">
+              <option value="quiz">Tự kiểm tra (chọn để xem đúng/sai)</option>
+              <option value="study">Đọc ôn (hiện sẵn đáp án đúng)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Số câu hiển thị mỗi trang</label>
+            <select id="pracPerPage" class="form-control" onchange="pracPage=1;renderPractice()">
+              <option value="50" selected>50 câu / trang (mượt nhất)</option>
+              <option value="20">20 câu / trang</option>
+              <option value="100">100 câu / trang</option>
+              <option value="0">Hiển thị đầy đủ tất cả câu</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:5px">Tìm kiếm từ khóa</label>
+            <input type="text" id="pracSearch" class="form-control" placeholder="VD: áp suất, FGD, 278..." oninput="onPracFilterChange()">
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:14px">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:600;margin:0">
+            <input type="checkbox" id="chkPracShuffleQ" checked style="width:16px;height:16px" onchange="onPracShuffleToggle()">
+            Đảo câu hỏi
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:600;margin:0">
+            <input type="checkbox" id="chkPracShuffleOpts" checked style="width:16px;height:16px" onchange="onPracShuffleToggle()">
+            Đảo đáp án A/B/C/D
+          </label>
+          <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="btnMarkPageSeen" class="btn btn-success" style="padding:6px 11px;font-size:12.5px;display:none" onclick="markCurrentPageSeen()">✓ Đánh dấu cả trang đã ôn</button>
+            <button type="button" class="btn btn-outline" style="padding:6px 11px;font-size:12.5px" onclick="reshufflePractice()">🔀 Đảo lại</button>
+          </div>
+        </div>
+
+        <div id="pracInfo" style="font-size:13px;color:var(--muted);margin-bottom:12px"></div>
+        <div id="pracList" class="protected-content" oncontextmenu="return false"></div>
+        <div id="pracPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: ONLINE USERS & PRESENCE ========== -->
+    <section id="tab-online" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>👥 Giám sát thời gian Online theo Nickname</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span id="onlineSyncBadge" class="badge badge-gray">💾 Chế độ cục bộ</span>
+            <button class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px" onclick="refreshOnlineData(true)">🔄 Làm mới</button>
+          </div>
+        </div>
+        <div id="onlineSummaryStats" class="grid-4" style="margin-bottom:16px"></div>
+        <div class="table-wrap" id="onlineUsersTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 4: HISTORY ========== -->
+    <section id="tab-history" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span id="historyTitle">📊 Lịch sử & Thống kê ôn thi</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline" style="font-size:12.5px;padding:7px 12px" onclick="exportUserProfile()">📤 Xuất hồ sơ Nickname</button>
+            <label class="btn btn-ghost" style="font-size:12.5px;padding:7px 12px;margin:0">
+              📥 Nhập hồ sơ (.json)
+              <input type="file" accept=".json" style="display:none" onchange="importUserProfile(event)">
+            </label>
+            <button class="btn btn-ghost" style="font-size:12.5px;padding:7px 12px" onclick="clearHistory()">Xóa lịch sử thi</button>
+          </div>
+        </div>
+        <div id="historyStats" class="grid-4" style="margin-bottom:16px"></div>
+        <div class="table-wrap" id="historyTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 5: ADMIN & SECURITY ========== -->
+    <section id="tab-admin" class="panel">
+      <!-- Admin Auth Gate -->
+      <div id="adminGateCard" class="card">
+        <div class="card-title">🛡️ Xác thực quyền Quản trị (Bảo mật lớp 2)</div>
+        <div class="alert alert-info">
+          Để tránh người dùng vô tình sửa ngân hàng câu hỏi, đổi mật khẩu hoặc cấu hình hệ thống, vui lòng nhập lại <strong>Mật khẩu nội bộ</strong> hiện tại để mở khóa bảng Quản trị (hiệu lực 10 phút).
+        </div>
+        <div style="display:flex;gap:10px;max-width:460px;flex-wrap:wrap">
+          <input type="password" id="adminVerifyPw" class="form-control" style="flex:1;min-width:200px" placeholder="Nhập lại mật khẩu nội bộ...">
+          <button class="btn btn-primary" onclick="verifyAdminGate()">🔓 Mở khóa Quản trị</button>
+        </div>
+        <div id="adminGateMsg" style="margin-top:8px;font-size:13px"></div>
+      </div>
+
+      <!-- Admin Content (Hidden until verified) -->
+      <div id="adminUnlockedArea" style="display:none">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🔐 Đổi mật khẩu & Xuất file data.enc mới</div>
+            <div class="alert alert-info">
+              Dữ liệu được mã hóa <strong>AES-256-GCM (PBKDF2-SHA256 310.000 vòng)</strong>, tự động nhúng kèm cấu hình Đồng bộ Online & Tự khóa rảnh (nếu đã cài đặt bên dưới).
+            </div>
+            <div class="form-row">
+              <label for="newEncPw">Mật khẩu mới (nên ≥ 8 ký tự, có chữ + số)</label>
+              <div class="pw-wrap">
+                <input type="password" id="newEncPw" class="form-control" placeholder="Nhập mật khẩu mới...">
+                <button type="button" class="pw-toggle" onclick="togglePw('newEncPw', this)">Hiện</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="newEncPw2">Nhập lại mật khẩu mới</label>
+              <input type="password" id="newEncPw2" class="form-control" placeholder="Xác nhận mật khẩu mới...">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="exportEncryptedData()">🔒 Mã hóa & Tải file data.enc</button>
+            <div id="encExportMsg" style="margin-top:10px;font-size:13px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🌐 Đồng bộ Online toàn nhà máy & Cấu hình bảo mật</div>
+            <div class="alert alert-warn">
+              Mặc định, hệ thống theo dõi Online & tiến độ Nickname trên từng máy. Để <strong>xem thời gian Online trực tiếp giữa nhiều điện thoại/máy tính</strong> và đồng bộ câu đã ôn xuyên thiết bị, dán URL <strong>Firebase Realtime Database</strong> (miễn phí) vào đây rồi xuất lại <code>data.enc</code>.
+            </div>
+            <div class="form-row">
+              <label for="cfgFirebaseUrl">Firebase Realtime Database URL (tùy chọn)</label>
+              <input type="url" id="cfgFirebaseUrl" class="form-control" placeholder="https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app">
+            </div>
+            <div class="form-row">
+              <label for="cfgIdleMins">Tự động khóa sau số phút không thao tác (5 – 180 phút)</label>
+              <input type="number" id="cfgIdleMins" class="form-control" min="5" max="180" value="30">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="saveSecurityConfig()">💾 Lưu cấu hình</button>
+              <button class="btn btn-outline" onclick="testFirebaseConnection()">🧪 Kiểm tra kết nối</button>
+            </div>
+            <div id="cfgStatusMsg" style="margin-top:10px;font-size:13px"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📥 Cập nhật câu hỏi từ Excel (.xlsx)</div>
+            <div id="excelDrop" class="dropzone" onclick="document.getElementById('excelInput').click()">
+              <strong>Nhấn hoặc kéo thả các file .xlsx vào đây</strong>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:6px">Hỗ trợ cập nhật đồng thời 4 file gốc PXVH</div>
+              <input type="file" id="excelInput" multiple accept=".xlsx,.xls" style="display:none" onchange="handleExcelFiles(event.target.files)">
+            </div>
+            <div id="excelStatus" style="margin-top:10px;font-size:13px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🧹 Quản lý bộ nhớ & An toàn thiết bị</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px">Xóa cache file data.enc trên máy này</div>
+                  <div style="font-size:12px;color:var(--muted)">Ép tải lại data.enc mới nhất từ máy chủ và khóa ứng dụng</div>
+                </div>
+                <button class="btn btn-danger" onclick="lockAndWipe()">🔒 Khóa & Xóa cache</button>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px">Xóa danh sách Nickname cục bộ trên máy này</div>
+                  <div style="font-size:12px;color:var(--muted)">Dọn sạch danh sách Nickname cũ (khi dùng máy tính chung)</div>
+                </div>
+                <button class="btn btn-warn" onclick="wipeLocalUsers()">🗑 Xóa DS Nickname</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📦 Thống kê ngân hàng câu hỏi hiện có</div>
+        <div class="table-wrap" id="bankStatsTable"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ===================== CONSTANTS & EXAM STRUCTURES =====================
+const DEFAULT_CLOUD_URL = ''; // Dán URL Firebase RTDB tại đây nếu muốn đồng bộ xuyên thiết bị
+const ONLINE_STALE_MS = 60000; // 60 giây không có nhịp tim -> coi là Offline
+
+const TOPICS = {
+  bai_xi:     { name: 'VHV Bãi xỉ', group: 'Chuyên môn' },
+  silo_tro:   { name: 'VHV Silo tro bay', group: 'Chuyên môn' },
+  ldo_n2:     { name: 'VHV Khử NOx - Trạm dầu LDO - N2 - Trạm cân', group: 'Chuyên môn' },
+  tth_clo:    { name: 'VHV Trạm tuần hoàn - Clo', group: 'Chuyên môn' },
+  esp:        { name: 'VHV ESP - Vận chuyển tro xỉ', group: 'Chuyên môn' },
+  fgd:        { name: 'VHV Hệ thống khử SOx (FGD)', group: 'Chuyên môn' },
+  may_nghien: { name: 'VHV Máy nghiền', group: 'Chuyên môn' },
+  lo_pho:     { name: 'VHV Lò phó', group: 'Chuyên môn' },
+  may_pho:    { name: 'VHV Máy phó', group: 'Chuyên môn' },
+  lo_truong:  { name: 'VHV Lò trưởng', group: 'Chuyên môn' },
+  may_truong: { name: 'VHV Máy trưởng', group: 'Chuyên môn' },
+  tklm:       { name: 'Trưởng kíp Lò máy (TKLM)', group: 'Chuyên môn' },
+  tpd:        { name: 'VHV Trực phụ Điện - TBA', group: 'Chuyên môn' },
+  tcd:        { name: 'VHV Trực chính Điện', group: 'Chuyên môn' },
+  ci:         { name: 'VHV Trực Tự động điều khiển (CI)', group: 'Chuyên môn' },
+  tkd_ci:     { name: 'Trưởng kíp Điện - CI', group: 'Chuyên môn' },
+  hydro_mnk:  { name: 'VHV Điều chế Hydro - Diesel - MNK', group: 'Chuyên môn' },
+  vhdn:       { name: 'Văn hóa doanh nghiệp & Quy tắc ứng xử EVN', group: 'Phụ trợ' },
+  tong_quan:  { name: 'Tổng quan Nhà máy NMNĐ Vĩnh Tân 4', group: 'Phụ trợ' },
+  atd:        { name: 'An toàn Điện (ATĐ)', group: 'An toàn' },
+  atvsld:     { name: 'An toàn Vệ sinh lao động (ATVSLĐ)', group: 'An toàn' },
+  athc:       { name: 'An toàn Hóa chất (ATHC)', group: 'An toàn' }
+};
+
+const ROLES = [
+  {
+    id: 'tklm', name: '1. Trưởng kíp Lò máy (TKLM)',
+    sat_hach: [ {k:'tklm', n:20, role:'CM chính'}, {k:'lo_truong', n:6, role:'CM liên quan'}, {k:'lo_pho', n:4, role:'CM liên quan'}, {k:'may_truong', n:6, role:'CM liên quan'}, {k:'may_pho', n:3, role:'CM liên quan'} ],
+    nang_bac: [ {k:'tklm', n:21, role:'CM chính'}, {k:'lo_truong', n:6, role:'CM liên quan'}, {k:'lo_pho', n:3, role:'CM liên quan'}, {k:'may_truong', n:6, role:'CM liên quan'}, {k:'may_pho', n:3, role:'CM liên quan'} ]
+  },
+  {
+    id: 'tkd_ci', name: '2. Trưởng kíp Điện - CI',
+    sat_hach: [ {k:'tkd_ci', n:19, role:'CM chính'}, {k:'tcd', n:8, role:'CM liên quan'}, {k:'tpd', n:3, role:'CM liên quan'}, {k:'ci', n:9, role:'CM liên quan'} ],
+    nang_bac: [ {k:'tkd_ci', n:21, role:'CM chính'}, {k:'tcd', n:9, role:'CM liên quan'}, {k:'tpd', n:3, role:'CM liên quan'}, {k:'ci', n:6, role:'CM liên quan'} ]
+  },
+  {
+    id: 'lo_truong', name: '3. VHV Lò trưởng',
+    sat_hach: [ {k:'lo_truong', n:20, role:'CM chính'}, {k:['lo_pho','may_nghien'], label:'VHV Lò phó - MN', n:9, role:'CM liên quan'}, {k:'esp', n:6, role:'CM liên quan'}, {k:'fgd', n:4, role:'CM liên quan'} ],
+    nang_bac: [ {k:'lo_truong', n:21, role:'CM chính'}, {k:['lo_pho','may_nghien'], label:'VHV Lò phó - MN', n:12, role:'CM liên quan'}, {k:'esp', n:4, role:'CM liên quan'}, {k:'fgd', n:2, role:'CM liên quan'} ]
+  },
+  {
+    id: 'lo_pho_tt', name: '4. VHV Lò phó (Trợ thủ)',
+    sat_hach: [ {k:'lo_pho', n:24, role:'CM chính'}, {k:'esp', n:9, role:'CM liên quan'}, {k:'fgd', n:6, role:'CM liên quan'} ],
+    nang_bac: [ {k:'lo_pho', n:27, role:'CM chính'}, {k:'esp', n:7, role:'CM liên quan'}, {k:'fgd', n:5, role:'CM liên quan'} ]
+  },
+  {
+    id: 'lo_pho_mn', name: '5. VHV Lò phó - Máy nghiền',
+    sat_hach: [ {k:'may_nghien', n:24, role:'CM chính'}, {k:'esp', n:9, role:'CM liên quan'}, {k:'fgd', n:6, role:'CM liên quan'} ],
+    nang_bac: [ {k:'may_nghien', n:27, role:'CM chính'}, {k:'esp', n:7, role:'CM liên quan'}, {k:'fgd', n:5, role:'CM liên quan'} ]
+  },
+  {
+    id: 'esp', name: '6. VHV ESP - Vận chuyển tro xỉ',
+    sat_hach: [ {k:'esp', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'esp', n:39, role:'CM chính'} ]
+  },
+  {
+    id: 'fgd', name: '7. VHV Hệ thống khử SOx (FGD)',
+    sat_hach: [ {k:'fgd', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'fgd', n:39, role:'CM chính'} ]
+  },
+  {
+    id: 'silo_tro', name: '8. VHV Hệ thống thải xỉ - Tro bay (Silo tro bay)',
+    sat_hach: [ {k:'silo_tro', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'silo_tro', n:39, role:'CM chính'} ]
+  },
+  {
+    id: 'ldo_n2', name: '9. VHV HT Khử NOx - Trạm dầu LDO - Cảng dầu',
+    sat_hach: [ {k:'ldo_n2', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'ldo_n2', n:39, role:'CM chính'} ]
+  },
+  {
+    id: 'bai_xi', name: '10. VHV Bãi xỉ',
+    sat_hach: [ {k:'bai_xi', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'bai_xi', n:39, role:'CM chính'} ]
+  },
+  {
+    id: 'may_truong', name: '11. VHV Máy trưởng',
+    sat_hach: [ {k:'may_truong', n:19, role:'CM chính'}, {k:'may_pho', n:14, role:'CM liên quan'}, {k:'tth_clo', n:6, role:'CM liên quan'} ],
+    nang_bac: [ {k:'may_truong', n:21, role:'CM chính'}, {k:'may_pho', n:12, role:'CM liên quan'}, {k:'tth_clo', n:6, role:'CM liên quan'} ]
+  },
+  {
+    id: 'may_pho', name: '12. VHV Máy phó',
+    sat_hach: [ {k:'may_pho', n:31, role:'CM chính'}, {k:'tth_clo', n:8, role:'CM liên quan'} ],
+    nang_bac: [ {k:'may_pho', n:33, role:'CM chính'}, {k:'tth_clo', n:6, role:'CM liên quan'} ]
+  },
+  {
+    id: 'tth_clo', name: '13. VHV Trạm tuần hoàn - Clo - Bơm cấp nước',
+    sat_hach: [ {k:'tth_clo', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'tth_clo', n:39, role:'CM chính'} ]
+  },
+  {
+    id: 'tcd', name: '14. VHV Trực chính Điện',
+    sat_hach: [ {k:'tcd', n:20, role:'CM chính'}, {k:'tpd', n:19, role:'CM liên quan'} ],
+    nang_bac: [ {k:'tcd', n:21, role:'CM chính'}, {k:'tpd', n:18, role:'CM liên quan'} ]
+  },
+  {
+    id: 'tpd', name: '15. VHV Trực phụ Điện',
+    sat_hach: [ {k:'tpd', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'tpd', n:39, role:'CM chính'} ]
+  },
+  {
+    id: 'ci', name: '16. VHV Trực Tự động điều khiển (CI)',
+    sat_hach: [ {k:'ci', n:27, role:'CM chính'}, {k:['lo_pho','may_nghien'], label:'VHV Lò phó - Máy nghiền', n:6, role:'CM liên quan'}, {k:'may_pho', n:6, role:'CM liên quan'} ],
+    nang_bac: [ {k:'ci', n:27, role:'CM chính'}, {k:['lo_pho','may_nghien'], label:'VHV Lò phó - Máy nghiền', n:6, role:'CM liên quan'}, {k:'may_pho', n:6, role:'CM liên quan'} ]
+  },
+  {
+    id: 'hydro_mnk', name: '17. VHV Điều chế Hydro - Diesel - Máy nén khí',
+    sat_hach: [ {k:'hydro_mnk', n:39, role:'CM chính'} ],
+    nang_bac: [ {k:'hydro_mnk', n:39, role:'CM chính'} ]
+  }
+];
+
+const COMMON_TOPICS = ['tong_quan', 'vhdn', 'atd', 'atvsld', 'athc'];
+
+// ===================== GLOBAL STATE & SECURITY =====================
+let BANK = {}; // CHỈ LƯU TRONG RAM - KHÔNG LƯU VĂN BẢN RÕ VÀO INDEXEDDB
+let ENC_CACHE = null;
+let CURRENT_EXAM = null;
+let TIMER_ID = null;
+
+// Session & Security state
+let CURRENT_USER = null; // { nick, slug, sessionId, sessionStart, lastFlushedAt }
+let LOGIN_DEST = 'exam';
+let SESSION_PW_SALT = '';
+let SESSION_PW_HASH = '';
+let ADMIN_UNLOCK_UNTIL = 0;
+let APP_CONFIG = {
+  firebaseUrl: DEFAULT_CLOUD_URL,
+  idleMinutes: 30
+};
+let LAST_ACTIVITY_AT = Date.now();
+let LOCKOUT_TIMER_ID = null;
+let ONLINE_TICK_ID = null;
+let HEARTBEAT_ID = null;
+let CURRENT_ACTIVITY = 'Chuẩn bị thi thử';
+let MERGED_USERS = {}; // slug -> user presence object (local + cloud)
+
+const BC = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('vt4_pxvh_presence_v3') : null;
+if (BC) {
+  BC.onmessage = (ev) => {
+    if (ev.data && ev.data.type === 'presence_update') {
+      loadLocalPresenceIntoMerged();
+      refreshNickDatalist();
+      if (CURRENT_USER) renderOnlineTab();
+    }
+  };
+}
+
+// ===================== INDEXEDDB (CHỈ LƯU BẢN MÃ HÓA data.enc) =====================
+const DB_NAME = 'VT4_PXVH_ExamDB_v2';
+const STORE_NAME = 'kv';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbGet(key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(key);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function dbSet(key, val) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbDelete(key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+// ===================== NICKNAME-SCOPED STORAGE =====================
+function normalizeNickSlug(nick) {
+  return String(nick || '')
+    .trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+}
+
+function getUserMeta(key, fallback, slugOverride) {
+  const slug = slugOverride || CURRENT_USER?.slug;
+  if (!slug) return fallback;
+  try {
+    const raw = localStorage.getItem(`vt4_u_${slug}_${key}`);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+
+function setUserMeta(key, val, slugOverride) {
+  const slug = slugOverride || CURRENT_USER?.slug;
+  if (!slug) return;
+  try {
+    localStorage.setItem(`vt4_u_${slug}_${key}`, JSON.stringify(val));
+  } catch (e) { console.warn('Storage full:', e); }
+}
+
+function getLocalConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('vt4_app_config') || '{}');
+    return {
+      firebaseUrl: (saved.firebaseUrl || DEFAULT_CLOUD_URL || '').replace(/\/+$/, ''),
+      idleMinutes: Math.min(180, Math.max(5, parseInt(saved.idleMinutes, 10) || 30))
+    };
+  } catch {
+    return { firebaseUrl: DEFAULT_CLOUD_URL, idleMinutes: 30 };
+  }
+}
+
+function saveLocalConfig(cfg) {
+  APP_CONFIG = {
+    firebaseUrl: String(cfg.firebaseUrl || '').trim().replace(/\/+$/, ''),
+    idleMinutes: Math.min(180, Math.max(5, parseInt(cfg.idleMinutes, 10) || 30))
+  };
+  localStorage.setItem('vt4_app_config', JSON.stringify(APP_CONFIG));
+  updateSyncHints();
+}
+
+function getLocalDirectory() {
+  try { return JSON.parse(localStorage.getItem('vt4_user_directory') || '{}'); }
+  catch { return {}; }
+}
+
+function saveLocalDirectory(dir) {
+  localStorage.setItem('vt4_user_directory', JSON.stringify(dir));
+}
+
+// ===================== WEB CRYPTO AES-256-GCM & HASH =====================
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function bytesToB64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function deriveKey(password, saltBytes, iterations) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function decryptPayload(encObj, password) {
+  const salt = b64ToBytes(encObj.salt);
+  const iv = b64ToBytes(encObj.iv);
+  const ct = b64ToBytes(encObj.ct);
+  const key = await deriveKey(password, salt, encObj.iter || 250000);
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  const jsonStr = new TextDecoder().decode(plainBuf);
+  return JSON.parse(jsonStr);
+}
+
+async function encryptPayload(payloadObj, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const iter = 310000;
+  const key = await deriveKey(password, salt, iter);
+  const plainBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+  const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plainBytes);
+  return {
+    v: 2,
+    alg: 'AES-256-GCM',
+    kdf: 'PBKDF2-SHA256',
+    iter,
+    salt: bytesToB64(salt),
+    iv: bytesToB64(iv),
+    ct: bytesToB64(new Uint8Array(ctBuf))
+  };
+}
+
+// ===================== BRUTE-FORCE PROTECTION =====================
+function getSecThrottle() {
+  try { return JSON.parse(localStorage.getItem('vt4_sec_throttle') || '{"fails":0,"until":0}'); }
+  catch { return { fails: 0, until: 0 }; }
+}
+function setSecThrottle(obj) {
+  localStorage.setItem('vt4_sec_throttle', JSON.stringify(obj));
+}
+function checkLockoutUI() {
+  const th = getSecThrottle();
+  const now = Date.now();
+  const btn = document.getElementById('btnUnlock');
+  if (th.until > now) {
+    const left = Math.ceil((th.until - now) / 1000);
+    btn.disabled = true;
+    setLockStatus(`⚠ Nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau ${left} giây.`, 'err');
+    clearTimeout(LOCKOUT_TIMER_ID);
+    LOCKOUT_TIMER_ID = setTimeout(checkLockoutUI, 1000);
+    return true;
+  }
+  btn.disabled = false;
+  return false;
+}
+function recordFailedAttempt() {
+  const th = getSecThrottle();
+  th.fails = (th.fails || 0) + 1;
+  if (th.fails >= 10) th.until = Date.now() + 300000;
+  else if (th.fails >= 8) th.until = Date.now() + 120000;
+  else if (th.fails >= 5) th.until = Date.now() + 30000;
+  setSecThrottle(th);
+  return th;
+}
+function resetFailedAttempts() {
+  setSecThrottle({ fails: 0, until: 0 });
+}
+
+// ===================== PRESENCE & ONLINE TIME ENGINE =====================
+function formatDuration(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec || 0));
+  const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function formatHumanDuration(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec || 0));
+  if (s < 60) return `${s} giây`;
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  if (h === 0) return `${m} phút ${s % 60}s`;
+  return `${h} giờ ${m % 60} phút`;
+}
+
+function formatTimeAgo(ts) {
+  if (!ts) return 'Chưa rõ';
+  const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diff < 60) return 'Vừa xong';
+  if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
+  return new Date(ts).toLocaleDateString('vi-VN');
+}
+
+function isUserOnline(u) {
+  if (!u || !u.online || !u.lastSeen) return false;
+  return (Date.now() - u.lastSeen) < ONLINE_STALE_MS;
+}
+
+function loadLocalPresenceIntoMerged() {
+  const dir = getLocalDirectory();
+  Object.entries(dir).forEach(([slug, u]) => {
+    const cur = MERGED_USERS[slug];
+    if (!cur || (u.lastSeen || 0) >= (cur.lastSeen || 0)) {
+      MERGED_USERS[slug] = { ...u, slug };
+    }
+  });
+}
+
+function getSortedUsersList() {
+  loadLocalPresenceIntoMerged();
+  return Object.values(MERGED_USERS).sort((a, b) => {
+    const oa = isUserOnline(a) ? 1 : 0;
+    const ob = isUserOnline(b) ? 1 : 0;
+    if (oa !== ob) return ob - oa;
+    return (b.lastSeen || 0) - (a.lastSeen || 0);
+  });
+}
+
+function refreshNickDatalist() {
+  const dl = document.getElementById('savedNickList');
+  if (!dl) return;
+  const users = getSortedUsersList();
+  dl.innerHTML = users.map(u => `<option value="${escapeHtml(u.nick)}"></option>`).join('');
+}
+
+function flushCurrentUserPresence(isOnline = true, useKeepAlive = false) {
+  if (!CURRENT_USER) return;
+  const now = Date.now();
+  const deltaSec = Math.max(0, Math.floor((now - CURRENT_USER.lastFlushedAt) / 1000));
+  const dir = getLocalDirectory();
+  const prev = dir[CURRENT_USER.slug] || {};
+  const totalOnlineSec = (prev.totalOnlineSec || 0) + deltaSec;
+  if (deltaSec > 0) CURRENT_USER.lastFlushedAt += deltaSec * 1000;
+
+  const seenMap = getUserMeta('pracSeen', {});
+  const hist = getUserMeta('history', []);
+
+  const rec = {
+    slug: CURRENT_USER.slug,
+    nick: CURRENT_USER.nick,
+    online: isOnline,
+    sessionId: CURRENT_USER.sessionId,
+    sessionStart: CURRENT_USER.sessionStart,
+    lastSeen: now,
+    totalOnlineSec,
+    activity: isOnline ? CURRENT_ACTIVITY : 'Đã đăng xuất',
+    seenCount: Object.keys(seenMap).length,
+    examCount: hist.length
+  };
+
+  dir[CURRENT_USER.slug] = rec;
+  saveLocalDirectory(dir);
+  MERGED_USERS[CURRENT_USER.slug] = rec;
+
+  if (BC) BC.postMessage({ type: 'presence_update', slug: CURRENT_USER.slug });
+
+  if (APP_CONFIG.firebaseUrl) {
+    const url = `${APP_CONFIG.firebaseUrl}/users/${encodeURIComponent(CURRENT_USER.slug)}.json`;
+    fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(rec),
+      keepalive: useKeepAlive
+    }).catch(() => {});
+  }
+}
+
+async function pullCloudUsers() {
+  if (!APP_CONFIG.firebaseUrl) return;
+  try {
+    const res = await fetch(`${APP_CONFIG.firebaseUrl}/users.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      Object.entries(data).forEach(([slug, u]) => {
+        if (!u || !u.nick) return;
+        const cur = MERGED_USERS[slug];
+        if (!cur || (u.lastSeen || 0) >= (cur.lastSeen || 0)) {
+          MERGED_USERS[slug] = { ...u, slug };
+        }
+      });
+    }
+  } catch (e) { /* offline or unreachable */ }
+}
+
+async function syncUserProgressFromCloud(slug) {
+  if (!APP_CONFIG.firebaseUrl || !slug) return;
+  try {
+    const res = await fetch(`${APP_CONFIG.firebaseUrl}/progress/${encodeURIComponent(slug)}.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (!remote || typeof remote !== 'object') return;
+
+    const localSeen = getUserMeta('pracSeen', {}, slug);
+    const mergedSeen = { ...localSeen };
+    if (remote.pracSeen && typeof remote.pracSeen === 'object') {
+      Object.entries(remote.pracSeen).forEach(([qid, val]) => {
+        if (!mergedSeen[qid] || (val.ts || 0) > (mergedSeen[qid].ts || 0)) {
+          mergedSeen[qid] = val;
+        }
+      });
+    }
+    setUserMeta('pracSeen', mergedSeen, slug);
+
+    const mergedWrongs = [...new Set([...getUserMeta('wrongs', [], slug), ...(remote.wrongs || [])])];
+    const mergedFlags = [...new Set([...getUserMeta('flags', [], slug), ...(remote.flags || [])])];
+    setUserMeta('wrongs', mergedWrongs, slug);
+    setUserMeta('flags', mergedFlags, slug);
+  } catch {}
+}
+
+let cloudProgressPushTimer = null;
+function schedulePushProgressToCloud() {
+  if (!APP_CONFIG.firebaseUrl || !CURRENT_USER) return;
+  clearTimeout(cloudProgressPushTimer);
+  cloudProgressPushTimer = setTimeout(() => {
+    if (!CURRENT_USER) return;
+    const payload = {
+      pracSeen: getUserMeta('pracSeen', {}),
+      wrongs: getUserMeta('wrongs', []),
+      flags: getUserMeta('flags', []),
+      updatedAt: Date.now()
+    };
+    fetch(`${APP_CONFIG.firebaseUrl}/progress/${encodeURIComponent(CURRENT_USER.slug)}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }, 1500);
+}
+
+function updateSyncHints() {
+  const isCloud = !!APP_CONFIG.firebaseUrl;
+  const onlineBadge = document.getElementById('onlineSyncBadge');
+  if (onlineBadge) {
+    onlineBadge.className = 'badge ' + (isCloud ? 'badge-green' : 'badge-gray');
+    onlineBadge.textContent = isCloud ? '🌐 Đồng bộ Realtime (Cloud)' : '💾 Chế độ cục bộ (Trên máy này)';
+  }
+}
+
+function setLoginDest(dest) {
+  LOGIN_DEST = dest;
+  document.getElementById('destExamBtn').classList.toggle('active', dest === 'exam');
+  document.getElementById('destPracticeBtn').classList.toggle('active', dest === 'practice');
+}
+
+// ===================== ONLINE MONITOR TAB =====================
+async function refreshOnlineData(manual = false) {
+  if (APP_CONFIG.firebaseUrl) await pullCloudUsers();
+  loadLocalPresenceIntoMerged();
+  renderOnlineTab();
+  if (manual && CURRENT_USER) flushCurrentUserPresence(true);
+}
+
+function renderOnlineTab() {
+  const users = getSortedUsersList();
+  const onlineUsers = users.filter(isUserOnline);
+  const totalOnlineSecAll = users.reduce((s, u) => s + (u.totalOnlineSec || 0), 0);
+  const totalPracticedAll = users.reduce((s, u) => s + (u.seenCount || 0), 0);
+
+  const navCnt = document.getElementById('navOnlineCnt');
+  if (navCnt) navCnt.textContent = String(onlineUsers.length);
+
+  const statsEl = document.getElementById('onlineSummaryStats');
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <div class="stat-box"><div class="lbl">Đang Online hiện tại</div><div class="val" style="color:var(--success)">${onlineUsers.length}</div></div>
+      <div class="stat-box"><div class="lbl">Tổng số Nickname</div><div class="val">${users.length}</div></div>
+      <div class="stat-box"><div class="lbl">Tổng thời gian học</div><div class="val" style="font-size:18px">${formatHumanDuration(totalOnlineSecAll)}</div></div>
+      <div class="stat-box"><div class="lbl">Tổng lượt câu đã ôn</div><div class="val">${totalPracticedAll.toLocaleString('vi-VN')}</div></div>
+    `;
+  }
+
+  const wrap = document.getElementById('onlineUsersTableWrap');
+  if (!wrap) return;
+  if (users.length === 0) {
+    wrap.innerHTML = `<div class="alert alert-info">Chưa có dữ liệu người dùng.</div>`;
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Trạng thái</th>
+    <th>Nickname</th>
+    <th>Hoạt động hiện tại</th>
+    <th>Đang online (phiên này)</th>
+    <th>Tổng thời gian online</th>
+    <th>Câu đã ôn</th>
+    <th>Số lần thi</th>
+  </tr></thead><tbody>`;
+
+  users.forEach(u => {
+    const on = isUserOnline(u);
+    const isMe = CURRENT_USER && u.slug === CURRENT_USER.slug;
+    const liveSec = on ? Math.floor((Date.now() - (u.sessionStart || u.lastSeen)) / 1000) : 0;
+    const pendingMe = isMe ? Math.max(0, Math.floor((Date.now() - CURRENT_USER.lastFlushedAt) / 1000)) : 0;
+    html += `<tr style="${isMe ? 'background:#f0f9ff' : ''}">
+      <td><span class="badge ${on ? 'badge-green' : 'badge-gray'}"><span class="dot ${on ? 'dot-on' : 'dot-off'}" style="width:7px;height:7px"></span> ${on ? 'Online' : 'Offline'}</span></td>
+      <td><strong>${escapeHtml(u.nick)}</strong> ${isMe ? '<span class="badge badge-blue">Bạn</span>' : ''}</td>
+      <td>${on ? escapeHtml(u.activity || 'Đang trực tuyến') : `<span style="color:var(--muted)">Lần cuối: ${formatTimeAgo(u.lastSeen)}</span>`}</td>
+      <td style="font-variant-numeric:tabular-nums;font-weight:700;color:${on ? 'var(--success)' : 'var(--muted)'}">${on ? formatDuration(liveSec) : '—'}</td>
+      <td>${formatHumanDuration((u.totalOnlineSec || 0) + pendingMe)}</td>
+      <td><strong>${(u.seenCount || 0).toLocaleString('vi-VN')}</strong> câu</td>
+      <td>${u.examCount || 0}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+// ===================== WATERMARK & IDLE AUTO-LOCK =====================
+function renderWatermark(nick) {
+  const layer = document.getElementById('watermarkLayer');
+  const text = `${nick} • PXVH VT4 • ${new Date().toLocaleDateString('vi-VN')}`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180'>
+    <text x='20' y='100' transform='rotate(-24 160 90)' fill='#0f4c81' font-family='sans-serif' font-size='15' font-weight='700'>${escapeHtml(text)}</text>
+  </svg>`;
+  layer.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+  layer.style.display = 'block';
+}
+
+function touchActivity() {
+  LAST_ACTIVITY_AT = Date.now();
+}
+['mousemove', 'keydown', 'click', 'touchstart'].forEach(evt => {
+  window.addEventListener(evt, touchActivity, { passive: true });
+});
+
+// ===================== BOOTSTRAP & UNLOCK =====================
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Ẩn'; }
+  else { inp.type = 'password'; btn.textContent = 'Hiện'; }
+}
+
+function setLockStatus(msg, type) {
+  const el = document.getElementById('lockStatus');
+  el.textContent = msg;
+  el.className = 'lock-status ' + (type || '');
+}
+
+async function fetchRemoteEnc() {
+  const box = document.getElementById('manualEncBox');
+  try {
+    const res = await fetch('./data.enc?t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    ENC_CACHE = await res.json();
+    await dbSet('encryptedPackage', ENC_CACHE);
+    box.innerHTML = `<span style="color:var(--success);font-weight:600">✓ Đã tải gói mã hóa data.enc mới nhất</span><br>
+      <label>Hoặc chọn file data.enc khác từ máy <input type="file" accept=".enc,.json" style="display:none" onchange="loadLocalEncFile(event)"></label>`;
+  } catch (e) {
+    try {
+      const cached = await dbGet('encryptedPackage');
+      if (cached && cached.ct && cached.salt && cached.iv) {
+        ENC_CACHE = cached;
+        box.innerHTML = `<span style="color:var(--primary);font-weight:600">✓ Đang dùng gói data.enc mã hóa đã lưu offline</span><br>
+          <label>Chọn file data.enc mới từ máy <input type="file" accept=".enc,.json" style="display:none" onchange="loadLocalEncFile(event)"></label>`;
+        return;
+      }
+    } catch {}
+    box.innerHTML = `<span style="color:var(--warning);font-weight:600">⚠ Không tự tải được data.enc (có thể đang mở offline).</span><br>
+      <label>👉 Nhấn vào đây để chọn file data.enc từ máy <input type="file" accept=".enc,.json" style="display:none" onchange="loadLocalEncFile(event)"></label>`;
+  }
+}
+
+function loadLocalEncFile(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.ct || !parsed.salt || !parsed.iv) throw new Error('Sai định dạng');
+      ENC_CACHE = parsed;
+      await dbSet('encryptedPackage', ENC_CACHE);
+      setLockStatus('Đã nạp ' + file.name + '. Hãy nhập Nickname & Mật khẩu để vào.', 'info');
+    } catch {
+      setLockStatus('File chọn không phải định dạng data.enc hợp lệ.', 'err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function handleUnlock() {
+  if (checkLockoutUI()) return;
+
+  const nickRaw = document.getElementById('loginNickname').value.trim().replace(/\s+/g, ' ');
+  const slug = normalizeNickSlug(nickRaw);
+  const pw = document.getElementById('unlockPassword').value.trim();
+
+  if (!nickRaw || nickRaw.length < 2 || !slug) {
+    setLockStatus('Vui lòng nhập Nickname (tối thiểu 2 ký tự chữ hoặc số).', 'err');
+    document.getElementById('loginNickname').focus();
+    return;
+  }
+  if (!pw) {
+    setLockStatus('Vui lòng nhập mật khẩu nội bộ.', 'err');
+    document.getElementById('unlockPassword').focus();
+    return;
+  }
+  if (!ENC_CACHE) {
+    await fetchRemoteEnc();
+    if (!ENC_CACHE) {
+      setLockStatus('Chưa có file data.enc. Hãy chọn file data.enc từ máy ở dòng bên dưới.', 'err');
+      return;
+    }
+  }
+
+  const btn = document.getElementById('btnUnlock');
+  btn.disabled = true;
+  setLockStatus('Đang xác thực & giải mã AES-256-GCM vào RAM...', 'info');
+  try {
+    const payload = await decryptPayload(ENC_CACHE, pw);
+    if (!payload || !payload.bank) throw new Error('Invalid payload');
+
+    resetFailedAttempts();
+    BANK = payload.bank;
+
+    if (payload.config && typeof payload.config === 'object') {
+      const mergedCfg = {
+        firebaseUrl: payload.config.firebaseUrl || APP_CONFIG.firebaseUrl,
+        idleMinutes: payload.config.idleMinutes || APP_CONFIG.idleMinutes
+      };
+      saveLocalConfig(mergedCfg);
+    }
+
+    SESSION_PW_SALT = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+    SESSION_PW_HASH = await sha256Hex(SESSION_PW_SALT + '::' + pw);
+    document.getElementById('unlockPassword').value = '';
+
+    const now = Date.now();
+    CURRENT_USER = {
+      nick: nickRaw,
+      slug,
+      sessionId: 's_' + now + '_' + Math.random().toString(36).slice(2, 7),
+      sessionStart: now,
+      lastFlushedAt: now
+    };
+    localStorage.setItem('vt4_last_nick', nickRaw);
+    LAST_ACTIVITY_AT = now;
+
+    if (APP_CONFIG.firebaseUrl) {
+      await syncUserProgressFromCloud(slug);
+    }
+
+    setLockStatus(`Xin chào ${nickRaw}! Đang vào hệ thống...`, 'ok');
+    setTimeout(enterApp, 220);
+  } catch (e) {
+    const th = recordFailedAttempt();
+    if (th.until > Date.now()) {
+      checkLockoutUI();
+    } else {
+      const rem = Math.max(0, 5 - th.fails);
+      setLockStatus(`Mật khẩu không đúng hoặc file dữ liệu lỗi.${rem > 0 ? ` (Còn ${rem} lần thử trước khi tạm khóa)` : ''}`, 'err');
+    }
+  } finally {
+    if (getSecThrottle().until <= Date.now()) btn.disabled = false;
+  }
+}
+
+document.getElementById('unlockPassword').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleUnlock();
+});
+document.getElementById('loginNickname').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('unlockPassword').focus();
+});
+
+function startOnlineTimers() {
+  clearInterval(ONLINE_TICK_ID);
+  clearInterval(HEARTBEAT_ID);
+
+  flushCurrentUserPresence(true);
+
+  ONLINE_TICK_ID = setInterval(() => {
+    if (!CURRENT_USER) return;
+    const now = Date.now();
+    const elapsed = Math.floor((now - CURRENT_USER.sessionStart) / 1000);
+    const hdrT = document.getElementById('hdrOnlineTimer');
+    if (hdrT) hdrT.textContent = formatDuration(elapsed);
+
+    const idleLimitMs = (APP_CONFIG.idleMinutes || 30) * 60 * 1000;
+    if (now - LAST_ACTIVITY_AT > idleLimitMs) {
+      lockSession(`Đã tự động khóa sau ${APP_CONFIG.idleMinutes} phút không hoạt động để bảo mật dữ liệu.`);
+      return;
+    }
+
+    const onlinePanel = document.getElementById('tab-online');
+    if (onlinePanel && onlinePanel.classList.contains('active')) {
+      renderOnlineTab();
+    } else {
+      const navCnt = document.getElementById('navOnlineCnt');
+      if (navCnt) navCnt.textContent = String(getSortedUsersList().filter(isUserOnline).length);
+    }
+  }, 1000);
+
+  let hbCounter = 0;
+  HEARTBEAT_ID = setInterval(() => {
+    if (!CURRENT_USER) return;
+    hbCounter++;
+    const pushCloud = (hbCounter % 3 === 0);
+    const savedUrl = APP_CONFIG.firebaseUrl;
+    if (!pushCloud) {
+      const tmp = APP_CONFIG.firebaseUrl;
+      APP_CONFIG.firebaseUrl = '';
+      flushCurrentUserPresence(true);
+      APP_CONFIG.firebaseUrl = tmp;
+    } else {
+      flushCurrentUserPresence(true);
+    }
+    if (savedUrl && pushCloud) pullCloudUsers();
+  }, 5000);
+}
+
+function enterApp() {
+  document.getElementById('lockScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('hdrNick').textContent = CURRENT_USER.nick;
+  renderWatermark(CURRENT_USER.nick);
+  updateSyncHints();
+  initAppUI();
+  startOnlineTimers();
+  switchTab(LOGIN_DEST || 'exam');
+}
+
+function lockSession(noticeMsg) {
+  if (CURRENT_USER) {
+    flushCurrentUserPresence(false, true);
+  }
+  clearInterval(TIMER_ID);
+  clearInterval(ONLINE_TICK_ID);
+  clearInterval(HEARTBEAT_ID);
+
+  BANK = {};
+  CURRENT_EXAM = null;
+  CURRENT_USER = null;
+  SESSION_PW_SALT = '';
+  SESSION_PW_HASH = '';
+  ADMIN_UNLOCK_UNTIL = 0;
+  pracPreparedCache = null;
+  pracAnswers = {};
+
+  document.getElementById('watermarkLayer').style.display = 'none';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('lockScreen').style.display = 'flex';
+  document.getElementById('adminGateCard').style.display = 'block';
+  document.getElementById('adminUnlockedArea').style.display = 'none';
+
+  const lastNick = localStorage.getItem('vt4_last_nick') || '';
+  if (lastNick) document.getElementById('loginNickname').value = lastNick;
+  if (noticeMsg) setLockStatus(noticeMsg, 'info');
+
+  refreshNickDatalist();
+}
+
+window.addEventListener('pagehide', () => {
+  if (CURRENT_USER) flushCurrentUserPresence(false, true);
+});
+window.addEventListener('beforeunload', () => {
+  if (CURRENT_USER) flushCurrentUserPresence(false, true);
+});
+
+async function boot() {
+  APP_CONFIG = getLocalConfig();
+  updateSyncHints();
+
+  try { await dbDelete('questionBank'); } catch {}
+
+  const lastNick = localStorage.getItem('vt4_last_nick') || '';
+  if (lastNick) document.getElementById('loginNickname').value = lastNick;
+
+  checkLockoutUI();
+  loadLocalPresenceIntoMerged();
+  refreshNickDatalist();
+
+  if (APP_CONFIG.firebaseUrl) {
+    pullCloudUsers().then(refreshNickDatalist);
+  }
+  fetchRemoteEnc();
+}
+
+// ===================== UI INITIALIZATION =====================
+function countTotalBank() {
+  return Object.values(BANK).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+}
+
+function getRoleTopicKeys(roleId, scope) {
+  const rObj = ROLES.find(r => r.id === roleId);
+  if (!rObj) return [];
+  const s = new Set();
+  if (scope === 'main') {
+    const mainItem = rObj.sat_hach.find(x => x.role === 'CM chính') || rObj.sat_hach[0];
+    if (mainItem) {
+      (Array.isArray(mainItem.k) ? mainItem.k : [mainItem.k]).forEach(k => s.add(k));
+    }
+  } else {
+    rObj.sat_hach.forEach(item => {
+      (Array.isArray(item.k) ? item.k : [item.k]).forEach(k => s.add(k));
+    });
+    (rObj.nang_bac || []).forEach(item => {
+      (Array.isArray(item.k) ? item.k : [item.k]).forEach(k => s.add(k));
+    });
+  }
+  COMMON_TOPICS.forEach(ct => s.delete(ct));
+  return [...s];
+}
+
+function initAppUI() {
+  const total = countTotalBank();
+  document.getElementById('headerBankInfo').textContent = `Ngân hàng: ${total.toLocaleString('vi-VN')} câu • Bảo mật RAM v3.0`;
+  document.getElementById('pracUserBadge').textContent = `👤 Hồ sơ: ${CURRENT_USER.nick}`;
+  document.getElementById('historyTitle').textContent = `📊 Lịch sử thi — ${CURRENT_USER.nick}`;
+
+  const selRole = document.getElementById('selRole');
+  selRole.innerHTML = ROLES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+
+  const pracRoleSel = document.getElementById('pracRoleSelect');
+  pracRoleSel.innerHTML = ROLES.map(r => {
+    const mainKeys = getRoleTopicKeys(r.id, 'main');
+    const mainCnt = mainKeys.reduce((sum, k) => sum + (BANK[k] || []).length, 0);
+    return `<option value="${r.id}">${r.name} (${mainCnt} câu CM chính)</option>`;
+  }).join('');
+
+  document.getElementById('cfgFirebaseUrl').value = APP_CONFIG.firebaseUrl || '';
+  document.getElementById('cfgIdleMins').value = APP_CONFIG.idleMinutes || 30;
+
+  pracPreparedCache = null;
+  pracAnswers = {};
+  renderCommonPills();
+  renderMatrixPreview();
+  renderPractice();
+  renderOnlineTab();
+  renderHistory();
+  renderBankStats();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+
+  const actMap = {
+    exam: CURRENT_EXAM ? `Đang thi: ${CURRENT_EXAM.roleName}` : 'Chuẩn bị thi thử',
+    practice: 'Đang ôn tập câu hỏi',
+    online: 'Xem bảng Online',
+    history: 'Xem lịch sử thi',
+    admin: 'Quản trị hệ thống'
+  };
+  CURRENT_ACTIVITY = actMap[tab] || 'Đang trực tuyến';
+  if (CURRENT_USER) flushCurrentUserPresence(true);
+
+  if (tab === 'history') renderHistory();
+  if (tab === 'admin') {
+    checkAdminGateState();
+    renderBankStats();
+  }
+  if (tab === 'practice') renderPractice();
+  if (tab === 'online') refreshOnlineData();
+}
+
+// ===================== EXAM MATRIX & GENERATION =====================
+function syncSafety() {
+  const a = parseInt(document.getElementById('inpAtd').value) || 0;
+  const b = parseInt(document.getElementById('inpAtvsld').value) || 0;
+  const c = parseInt(document.getElementById('inpAthc').value) || 0;
+  document.getElementById('safetyWarn').style.display = (a + b + c !== 12) ? 'block' : 'none';
+  renderMatrixPreview();
+}
+
+function getExamBlueprint() {
+  const roleId = document.getElementById('selRole').value;
+  const examType = document.getElementById('selExamType').value;
+  const roleObj = ROLES.find(r => r.id === roleId) || ROLES[0];
+  const profList = (examType === 'nang_bac') ? roleObj.nang_bac : roleObj.sat_hach;
+  const passScore = (examType === 'giu_bac') ? 80 : 70;
+  const vhdnN = (examType === 'nang_bac') ? 3 : 6;
+  const tqN = (examType === 'nang_bac') ? 6 : 3;
+  const atdN = parseInt(document.getElementById('inpAtd').value) || 0;
+  const atvsldN = parseInt(document.getElementById('inpAtvsld').value) || 0;
+  const athcN = parseInt(document.getElementById('inpAthc').value) || 0;
+
+  const rows = [];
+  profList.forEach(item => {
+    const keys = Array.isArray(item.k) ? item.k : [item.k];
+    const label = item.label || TOPICS[keys[0]]?.name || keys[0];
+    rows.push({ keys, label, count: item.n, group: item.role });
+  });
+  rows.push({ keys: ['vhdn'], label: TOPICS.vhdn.name, count: vhdnN, group: 'Phụ trợ' });
+  rows.push({ keys: ['tong_quan'], label: TOPICS.tong_quan.name, count: tqN, group: 'Phụ trợ' });
+  if (atdN > 0) rows.push({ keys: ['atd'], label: TOPICS.atd.name, count: atdN, group: 'An toàn' });
+  if (atvsldN > 0) rows.push({ keys: ['atvsld'], label: TOPICS.atvsld.name, count: atvsldN, group: 'An toàn' });
+  if (athcN > 0) rows.push({ keys: ['athc'], label: TOPICS.athc.name, count: athcN, group: 'An toàn' });
+
+  return { roleObj, examType, passScore, rows };
+}
+
+function getPoolForKeys(keys) {
+  let pool = [];
+  keys.forEach(k => {
+    const arr = BANK[k] || [];
+    arr.forEach(q => pool.push({ ...q, topicKey: k, topicName: TOPICS[k]?.name || k }));
+  });
+  return pool;
+}
+
+function renderMatrixPreview() {
+  const bp = getExamBlueprint();
+  document.getElementById('passBadge').textContent = `Đạt: ${bp.passScore}/100`;
+  let totalReq = 0, missingMsgs = [];
+  let html = `<table><thead><tr><th>Lĩnh vực / Chuyên đề</th><th>Nhóm</th><th>Số câu</th><th>Kho hiện có</th></tr></thead><tbody>`;
+  bp.rows.forEach(r => {
+    totalReq += r.count;
+    const avail = getPoolForKeys(r.keys).length;
+    const ok = avail >= r.count;
+    if (!ok) missingMsgs.push(`${r.label} (cần ${r.count}, hiện có ${avail})`);
+    html += `<tr>
+      <td>${escapeHtml(r.label)}</td>
+      <td><span class="badge ${r.group==='CM chính'?'badge-blue':r.group==='CM liên quan'?'badge-amber':'badge-green'}">${r.group}</span></td>
+      <td><strong>${r.count}</strong></td>
+      <td style="color:${ok?'var(--success)':'var(--danger)'};font-weight:700">${avail}</td>
+    </tr>`;
+  });
+  html += `<tr style="background:#f8fafc;font-weight:800"><td colspan="2">TỔNG CỘNG</td><td>${totalReq} câu</td><td>${(totalReq===60)?'✓ Chuẩn 60 câu':'⚠ Khác 60 câu'}</td></tr></tbody></table>`;
+  document.getElementById('matrixTableWrap').innerHTML = html;
+
+  const alertBox = document.getElementById('setupAlert');
+  if (missingMsgs.length > 0) {
+    alertBox.innerHTML = `<div class="alert alert-warn">⚠ Thiếu câu hỏi ở: <strong>${missingMsgs.join(', ')}</strong>. Hệ thống sẽ lấy tối đa số câu hiện có.</div>`;
+  } else {
+    alertBox.innerHTML = '';
+  }
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startExam() {
+  const bp = getExamBlueprint();
+  const shuffleQs = document.getElementById('chkShuffleQuestions')?.checked ?? true;
+  const shuffleOpts = document.getElementById('chkShuffleOpts').checked;
+  const mins = Math.max(5, parseInt(document.getElementById('inpMinutes').value) || 60);
+
+  let questions = [];
+  const usedIds = new Set();
+
+  bp.rows.forEach(r => {
+    const pool = shuffle(getPoolForKeys(r.keys));
+    let taken = 0;
+    for (const item of pool) {
+      if (taken >= r.count) break;
+      if (usedIds.has(item.id)) continue;
+      usedIds.add(item.id);
+      let opts = item.o.map(([k, txt]) => ({ origKey: k, text: txt }));
+      if (shuffleOpts) opts = shuffle(opts);
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      let correctLetter = 'A';
+      const displayOpts = opts.map((o, idx) => {
+        const L = letters[idx] || String(idx + 1);
+        if (o.origKey === item.a) correctLetter = L;
+        return [L, o.text];
+      });
+      questions.push({
+        id: item.id,
+        topicKey: item.topicKey,
+        topicName: item.topicName,
+        sectionLabel: r.label,
+        q: item.q,
+        o: displayOpts,
+        a: correctLetter
+      });
+      taken++;
+    }
+  });
+
+  if (questions.length === 0) {
+    alert('Không có câu hỏi nào cho cấu hình này!');
+    return;
+  }
+  if (shuffleQs) questions = shuffle(questions);
+
+  const typeNames = {
+    sat_hach: 'Thi chức danh / Sát hạch hằng năm',
+    giu_bac: 'Thi giữ bậc thợ bậc thấp (QĐ 694)',
+    nang_bac: 'Thi nâng bậc thợ bậc thấp'
+  };
+
+  CURRENT_EXAM = {
+    roleName: bp.roleObj.name,
+    examTypeName: typeNames[bp.examType],
+    passScore: bp.passScore,
+    questions,
+    answers: {},
+    flags: {},
+    curIdx: 0,
+    secondsLeft: mins * 60,
+    totalSeconds: mins * 60,
+    startedAt: Date.now()
+  };
+
+  CURRENT_ACTIVITY = `Đang thi: ${bp.roleObj.name}`;
+  flushCurrentUserPresence(true);
+
+  document.getElementById('examSetupView').style.display = 'none';
+  document.getElementById('examResultView').style.display = 'none';
+  document.getElementById('examRunView').style.display = 'block';
+
+  document.getElementById('examHeaderTitle').textContent = `${CURRENT_EXAM.roleName} — Thí sinh: ${CURRENT_USER.nick}`;
+  document.getElementById('examHeaderSub').textContent = `${CURRENT_EXAM.examTypeName} • ${questions.length} câu • Điểm đạt ≥ ${CURRENT_EXAM.passScore}/100`;
+
+  renderCurrentQuestion();
+  renderPalette();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(TIMER_ID);
+  const update = () => {
+    if (!CURRENT_EXAM) return;
+    const s = CURRENT_EXAM.secondsLeft;
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    const el = document.getElementById('timerDisplay');
+    el.textContent = `${mm}:${ss}`;
+    el.classList.toggle('urgent', s <= 300);
+    if (s <= 0) {
+      clearInterval(TIMER_ID);
+      alert('Hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.');
+      finishExam();
+      return;
+    }
+    CURRENT_EXAM.secondsLeft--;
+  };
+  update();
+  TIMER_ID = setInterval(update, 1000);
+}
+
+function renderCurrentQuestion() {
+  const ex = CURRENT_EXAM;
+  const q = ex.questions[ex.curIdx];
+  document.getElementById('curQNum').textContent = `Câu ${ex.curIdx + 1} / ${ex.questions.length}`;
+  document.getElementById('curQTopic').textContent = q.topicName;
+  document.getElementById('curQText').textContent = q.q;
+
+  const isFlagged = !!ex.flags[ex.curIdx];
+  const btnFlag = document.getElementById('btnFlagQ');
+  btnFlag.textContent = isFlagged ? '🚩 Đã đánh dấu' : '🚩 Đánh dấu xem lại';
+  btnFlag.style.background = isFlagged ? 'var(--warning-bg)' : '';
+  btnFlag.style.color = isFlagged ? 'var(--warning)' : '';
+
+  const sel = ex.answers[ex.curIdx];
+  document.getElementById('curQOpts').innerHTML = q.o.map(([k, txt]) => `
+    <button class="opt-btn ${sel===k?'selected':''}" onclick="selectAnswer('${k}')">
+      <span class="opt-key">${k}</span>
+      <span>${escapeHtml(txt)}</span>
+    </button>
+  `).join('');
+
+  const ansCnt = Object.keys(ex.answers).length;
+  document.getElementById('answeredCount').textContent = `${ansCnt}/${ex.questions.length}`;
+}
+
+function selectAnswer(letter) {
+  CURRENT_EXAM.answers[CURRENT_EXAM.curIdx] = letter;
+  renderCurrentQuestion();
+  renderPalette();
+}
+
+function toggleFlagCurrent() {
+  const idx = CURRENT_EXAM.curIdx;
+  CURRENT_EXAM.flags[idx] = !CURRENT_EXAM.flags[idx];
+  const gFlags = new Set(getUserMeta('flags', []));
+  const qid = CURRENT_EXAM.questions[idx].id;
+  if (CURRENT_EXAM.flags[idx]) gFlags.add(qid); else gFlags.delete(qid);
+  setUserMeta('flags', [...gFlags]);
+  schedulePushProgressToCloud();
+  renderCurrentQuestion();
+  renderPalette();
+}
+
+function navQ(delta) {
+  const next = CURRENT_EXAM.curIdx + delta;
+  if (next >= 0 && next < CURRENT_EXAM.questions.length) {
+    CURRENT_EXAM.curIdx = next;
+    renderCurrentQuestion();
+    renderPalette();
+  }
+}
+
+function jumpQ(idx) {
+  CURRENT_EXAM.curIdx = idx;
+  renderCurrentQuestion();
+  renderPalette();
+}
+
+function renderPalette() {
+  const ex = CURRENT_EXAM;
+  document.getElementById('paletteGrid').innerHTML = ex.questions.map((_, i) => {
+    const cls = ['pal-item'];
+    if (i === ex.curIdx) cls.push('current');
+    if (ex.answers[i]) cls.push('answered');
+    if (ex.flags[i]) cls.push('flagged');
+    return `<button class="${cls.join(' ')}" onclick="jumpQ(${i})">${i + 1}</button>`;
+  }).join('');
+}
+
+function confirmSubmitExam() {
+  const unanswered = CURRENT_EXAM.questions.length - Object.keys(CURRENT_EXAM.answers).length;
+  const msg = unanswered > 0
+    ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài không?`
+    : 'Bạn đã trả lời đủ tất cả câu hỏi. Xác nhận nộp bài?';
+  if (confirm(msg)) finishExam();
+}
+
+function exitExam() {
+  if (confirm('Thoát khỏi bài thi hiện tại? Tiến trình sẽ không được lưu.')) {
+    clearInterval(TIMER_ID);
+    CURRENT_EXAM = null;
+    CURRENT_ACTIVITY = 'Chuẩn bị thi thử';
+    flushCurrentUserPresence(true);
+    resetToSetup();
+  }
+}
+
+function finishExam() {
+  clearInterval(TIMER_ID);
+  const ex = CURRENT_EXAM;
+  let correct = 0;
+  const bySection = {};
+  const wrongIds = new Set(getUserMeta('wrongs', []));
+  const seenMap = getUserMeta('pracSeen', {});
+  const now = Date.now();
+
+  ex.questions.forEach((q, i) => {
+    const uAns = ex.answers[i];
+    const isOk = (uAns === q.a);
+    if (isOk) {
+      correct++;
+      wrongIds.delete(q.id);
+    } else {
+      wrongIds.add(q.id);
+    }
+    if (uAns) {
+      seenMap[q.id] = { ok: isOk, ts: now, cnt: (seenMap[q.id]?.cnt || 0) + 1 };
+    }
+    if (!bySection[q.sectionLabel]) bySection[q.sectionLabel] = { ok: 0, total: 0 };
+    bySection[q.sectionLabel].total++;
+    if (isOk) bySection[q.sectionLabel].ok++;
+  });
+
+  setUserMeta('wrongs', [...wrongIds]);
+  setUserMeta('pracSeen', seenMap);
+
+  const total = ex.questions.length;
+  const score = Math.round((correct / total) * 1000) / 10;
+  const passed = score >= ex.passScore;
+  const spentSec = ex.totalSeconds - Math.max(0, ex.secondsLeft);
+
+  const hist = getUserMeta('history', []);
+  hist.unshift({
+    date: new Date().toLocaleString('vi-VN'),
+    role: ex.roleName,
+    type: ex.examTypeName,
+    correct, total, score, passScore: ex.passScore, passed, spentSec
+  });
+  setUserMeta('history', hist.slice(0, 100));
+
+  CURRENT_ACTIVITY = 'Xem kết quả thi';
+  flushCurrentUserPresence(true);
+  schedulePushProgressToCloud();
+
+  document.getElementById('examRunView').style.display = 'none';
+  document.getElementById('examResultView').style.display = 'block';
+
+  document.getElementById('resSummaryGrid').innerHTML = `
+    <div class="stat-box">
+      <div class="lbl">Điểm số (thang 100)</div>
+      <div class="val" style="color:${passed?'var(--success)':'var(--danger)'}">${score} / 100</div>
+    </div>
+    <div class="stat-box">
+      <div class="lbl">Kết quả (Đạt ≥ ${ex.passScore})</div>
+      <div class="val" style="color:${passed?'var(--success)':'var(--danger)'}">${passed ? 'ĐẠT ✓' : 'CHƯA ĐẠT ✗'}</div>
+    </div>
+    <div class="stat-box">
+      <div class="lbl">Số câu đúng</div>
+      <div class="val">${correct} / ${total}</div>
+    </div>
+    <div class="stat-box">
+      <div class="lbl">Thời gian làm bài</div>
+      <div class="val">${Math.floor(spentSec/60)}p ${spentSec%60}s</div>
+    </div>
+  `;
+
+  let bdHtml = `<table><thead><tr><th>Chuyên đề trong đề</th><th>Đúng / Tổng</th><th>Tỷ lệ đúng</th></tr></thead><tbody>`;
+  Object.entries(bySection).forEach(([sec, st]) => {
+    const pct = Math.round((st.ok / st.total) * 100);
+    bdHtml += `<tr><td>${escapeHtml(sec)}</td><td><strong>${st.ok} / ${st.total}</strong></td><td><span class="badge ${pct>=70?'badge-green':'badge-red'}">${pct}%</span></td></tr>`;
+  });
+  bdHtml += `</tbody></table>`;
+  document.getElementById('resBreakdownWrap').innerHTML = bdHtml;
+
+  renderReviewList('all');
+}
+
+function renderReviewList(filter) {
+  const ex = CURRENT_EXAM;
+  const items = ex.questions.map((q, i) => ({ q, i, uAns: ex.answers[i], flagged: !!ex.flags[i] }))
+    .filter(x => {
+      if (filter === 'wrong') return x.uAns !== x.q.a;
+      if (filter === 'flagged') return x.flagged;
+      return true;
+    });
+
+  if (items.length === 0) {
+    document.getElementById('reviewListWrap').innerHTML = `<div class="alert alert-ok">Không có câu hỏi nào trong mục lọc này.</div>`;
+    return;
+  }
+
+  document.getElementById('reviewListWrap').innerHTML = items.map(({ q, i, uAns, flagged }) => {
+    const isOk = uAns === q.a;
+    return `<div class="prac-item">
+      <div class="q-meta">
+        <span class="badge ${isOk?'badge-green':'badge-red'}">Câu ${i+1}: ${isOk?'Đúng':'Sai'}</span>
+        <span class="badge badge-blue">${escapeHtml(q.topicName)}</span>
+        ${flagged ? '<span class="badge badge-amber">🚩 Đánh dấu</span>' : ''}
+      </div>
+      <div style="font-weight:600;margin-bottom:10px">${escapeHtml(q.q)}</div>
+      <div class="opt-list">
+        ${q.o.map(([k, txt]) => {
+          let cls = 'opt-btn';
+          if (k === q.a) cls += ' correct';
+          else if (k === uAns && uAns !== q.a) cls += ' wrong';
+          return `<div class="${cls}" style="cursor:default">
+            <span class="opt-key">${k}</span>
+            <span>${escapeHtml(txt)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function resetToSetup() {
+  CURRENT_EXAM = null;
+  document.getElementById('examRunView').style.display = 'none';
+  document.getElementById('examResultView').style.display = 'none';
+  document.getElementById('examSetupView').style.display = 'block';
+  renderMatrixPreview();
+}
+
+// ===================== PRACTICE MODE (SMART ANTI-REPEAT BY NICKNAME) =====================
+let pracPage = 1;
+let pracCategory = 'role';
+let pracCommonTopic = 'tong_quan';
+let pracShuffleSeed = 1;
+let pracPreparedCache = null;
+let pracPreparedSig = '';
+let pracAnswers = {};
+let pracSessionMarked = new Set();
+
+function renderCommonPills() {
+  const wrap = document.getElementById('pracCommonPills');
+  if (!wrap) return;
+  wrap.innerHTML = COMMON_TOPICS.map(k => {
+    const cnt = (BANK[k] || []).length;
+    const active = (pracCommonTopic === k) ? 'active' : '';
+    return `<button type="button" class="topic-pill ${active}" onclick="selectCommonTopic('${k}')">${escapeHtml(TOPICS[k].name)} (${cnt} câu)</button>`;
+  }).join('');
+}
+
+function setPracCategory(cat) {
+  pracCategory = cat;
+  document.querySelectorAll('#tab-practice .sub-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === cat);
+  });
+  document.getElementById('pracRoleControls').style.display = (cat === 'role') ? 'grid' : 'none';
+  document.getElementById('pracCommonControls').style.display = (cat === 'common') ? 'block' : 'none';
+  if (cat === 'common') renderCommonPills();
+  onPracFilterChange();
+}
+
+function selectCommonTopic(topicKey) {
+  pracCommonTopic = topicKey;
+  renderCommonPills();
+  onPracFilterChange();
+}
+
+function onPracFilterChange() {
+  pracPage = 1;
+  pracShuffleSeed++;
+  pracPreparedCache = null;
+  pracAnswers = {};
+  pracSessionMarked = new Set();
+  renderPractice();
+}
+
+function onPracShuffleToggle() {
+  pracPage = 1;
+  pracShuffleSeed++;
+  pracPreparedCache = null;
+  pracAnswers = {};
+  renderPractice();
+}
+
+function reshufflePractice() {
+  pracPage = 1;
+  pracShuffleSeed++;
+  pracPreparedCache = null;
+  pracAnswers = {};
+  renderPractice();
+}
+
+function loadNextUnseenBatch() {
+  document.getElementById('pracSubset').value = 'unseen';
+  onPracFilterChange();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getActivePracticeTopicKeys() {
+  if (pracCategory === 'role') {
+    const roleId = document.getElementById('pracRoleSelect')?.value || ROLES[0].id;
+    const scope = document.getElementById('pracRoleScope')?.value || 'main';
+    return getRoleTopicKeys(roleId, scope);
+  } else if (pracCategory === 'common') {
+    return [pracCommonTopic];
+  }
+  return Object.keys(BANK);
+}
+
+function updatePracticeProgressBar() {
+  const keys = getActivePracticeTopicKeys();
+  const seenMap = getUserMeta('pracSeen', {});
+  const wrongs = new Set(getUserMeta('wrongs', []));
+  let total = 0, seen = 0, mastered = 0, wrongCnt = 0;
+
+  keys.forEach(k => {
+    (BANK[k] || []).forEach(q => {
+      total++;
+      const s = seenMap[q.id];
+      if (s) {
+        seen++;
+        if (s.ok) mastered++;
+      }
+      if (wrongs.has(q.id)) wrongCnt++;
+    });
+  });
+
+  const unseen = Math.max(0, total - seen);
+  const pct = total > 0 ? Math.round((seen / total) * 100) : 0;
+
+  let scopeLabel = 'Toàn bộ ngân hàng';
+  if (pracCategory === 'role') {
+    const rObj = ROLES.find(r => r.id === document.getElementById('pracRoleSelect')?.value);
+    scopeLabel = rObj ? rObj.name : 'Chức danh';
+  } else if (pracCategory === 'common') {
+    scopeLabel = TOPICS[pracCommonTopic]?.name || 'Phần chung';
+  }
+
+  document.getElementById('progTitle').textContent = `Tiến độ của ${CURRENT_USER.nick} — ${scopeLabel} (${pct}%)`;
+  document.getElementById('progStatsText').innerHTML = `
+    🆕 Chưa làm: <strong style="color:var(--primary)">${unseen}</strong> •
+    ✅ Đã làm: <strong style="color:var(--success)">${seen}/${total}</strong> •
+    🎯 Nắm vững: <strong>${mastered}</strong> •
+    ❌ Làm sai: <strong style="color:var(--danger)">${wrongCnt}</strong>
+  `;
+  document.getElementById('progBarFill').style.width = `${pct}%`;
+  return { total, seen, unseen, wrongCnt };
+}
+
+function resetCurrentScopeProgress() {
+  const keys = getActivePracticeTopicKeys();
+  if (!confirm(`Đặt lại trạng thái "Đã ôn" của Nickname "${CURRENT_USER.nick}" cho chuyên đề đang chọn để ôn lại từ đầu?`)) return;
+
+  const seenMap = getUserMeta('pracSeen', {});
+  keys.forEach(k => {
+    (BANK[k] || []).forEach(q => { delete seenMap[q.id]; });
+  });
+  setUserMeta('pracSeen', seenMap);
+  flushCurrentUserPresence(true);
+  schedulePushProgressToCloud();
+  onPracFilterChange();
+}
+
+function getPracticeList() {
+  const sub = document.getElementById('pracSubset').value;
+  const kw = document.getElementById('pracSearch').value.trim().toLowerCase();
+  const keys = getActivePracticeTopicKeys();
+
+  const seenMap = getUserMeta('pracSeen', {});
+  const wrongs = new Set(getUserMeta('wrongs', []));
+  const flags = new Set(getUserMeta('flags', []));
+
+  let list = [];
+  keys.forEach(k => {
+    (BANK[k] || []).forEach(q => {
+      const seenEntry = seenMap[q.id];
+      if (sub === 'unseen' && seenEntry) return;
+      if (sub === 'seen' && !seenEntry) return;
+      if (sub === 'unmastered' && (seenEntry && seenEntry.ok && !wrongs.has(q.id))) return;
+      if (sub === 'wrong' && !wrongs.has(q.id)) return;
+      if (sub === 'flagged' && !flags.has(q.id)) return;
+      if (kw) {
+        const hay = (q.q + ' ' + q.o.map(x => x[1]).join(' ')).toLowerCase();
+        if (!hay.includes(kw)) return;
+      }
+      list.push({ ...q, topicKey: k, topicName: TOPICS[k]?.name || k });
+    });
+  });
+  return list;
+}
+
+function getPreparedPracticeList() {
+  const roleId = document.getElementById('pracRoleSelect')?.value || '';
+  const scope = document.getElementById('pracRoleScope')?.value || 'main';
+  const sub = document.getElementById('pracSubset').value;
+  const kw = document.getElementById('pracSearch').value.trim().toLowerCase();
+  const shuffleQs = document.getElementById('chkPracShuffleQ')?.checked ?? true;
+  const shuffleOpts = document.getElementById('chkPracShuffleOpts')?.checked ?? true;
+  const sig = `${CURRENT_USER?.slug}|${pracCategory}|${roleId}|${scope}|${pracCommonTopic}|${sub}|${kw}|${shuffleQs}|${shuffleOpts}|${pracShuffleSeed}|${countTotalBank()}`;
+
+  if (pracPreparedCache && pracPreparedSig === sig) {
+    return pracPreparedCache;
+  }
+
+  let base = getPracticeList();
+  if (shuffleQs) base = shuffle(base);
+
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const prepared = base.map(item => {
+    if (!shuffleOpts) return item;
+    const opts = shuffle(item.o.map(([k, txt]) => ({ origKey: k, text: txt })));
+    let correctLetter = 'A';
+    const displayOpts = opts.map((o, idx) => {
+      const L = letters[idx] || String(idx + 1);
+      if (o.origKey === item.a) correctLetter = L;
+      return [L, o.text];
+    });
+    return { ...item, o: displayOpts, a: correctLetter };
+  });
+
+  pracPreparedCache = prepared;
+  pracPreparedSig = sig;
+  return prepared;
+}
+
+let currentPracSlice = [];
+
+function renderPractice() {
+  const prog = updatePracticeProgressBar();
+  const list = getPreparedPracticeList();
+  const mode = document.getElementById('pracMode').value;
+  const sub = document.getElementById('pracSubset').value;
+  const perPage = parseInt(document.getElementById('pracPerPage')?.value ?? '50', 10);
+  const showAll = (perPage <= 0);
+  const totalPages = showAll ? 1 : Math.max(1, Math.ceil(list.length / perPage));
+  if (pracPage > totalPages) pracPage = totalPages;
+
+  document.getElementById('btnMarkPageSeen').style.display = (mode === 'study' && list.length > 0) ? 'inline-flex' : 'none';
+
+  const start = showAll ? 0 : (pracPage - 1) * perPage;
+  const slice = showAll ? list : list.slice(start, start + perPage);
+  currentPracSlice = slice;
+
+  const flags = new Set(getUserMeta('flags', []));
+  const seenMap = getUserMeta('pracSeen', {});
+
+  if (showAll) {
+    document.getElementById('pracInfo').textContent = `Hiển thị đầy đủ ${list.length.toLocaleString('vi-VN')} câu hỏi`;
+  } else {
+    const endIdx = Math.min(list.length, start + slice.length);
+    document.getElementById('pracInfo').textContent = list.length > 0
+      ? `Hiển thị câu ${start + 1}–${endIdx} / ${list.length.toLocaleString('vi-VN')} câu hỏi • Trang ${pracPage}/${totalPages}`
+      : `0 câu hỏi khớp bộ lọc hiện tại`;
+  }
+
+  if (slice.length === 0) {
+    if (sub === 'unseen' && prog.total > 0 && prog.unseen === 0) {
+      document.getElementById('pracList').innerHTML = `<div class="alert alert-ok" style="padding:18px">
+        <div style="font-size:15.5px;font-weight:800;margin-bottom:6px">🎉 Chúc mừng ${escapeHtml(CURRENT_USER.nick)}!</div>
+        <div>Bạn đã ôn hoàn tất <strong>100% (${prog.total}/${prog.total} câu)</strong> trong chuyên đề này mà không bị lặp câu cũ.</div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="resetCurrentScopeProgress()">🔄 Ôn lại từ đầu chuyên đề này</button>
+          ${prog.wrongCnt > 0 ? `<button class="btn btn-danger" onclick="document.getElementById('pracSubset').value='wrong';onPracFilterChange()">❌ Ôn lại ${prog.wrongCnt} câu từng làm sai</button>` : ''}
+        </div>
+      </div>`;
+    } else {
+      document.getElementById('pracList').innerHTML = `<div class="alert alert-info">Không có câu hỏi nào khớp điều kiện lọc.</div>`;
+    }
+    document.getElementById('pracPagination').innerHTML = '';
+    return;
+  }
+
+  document.getElementById('pracList').innerHTML = slice.map((q, idx) => {
+    const picked = pracAnswers[q.id];
+    const isFlag = flags.has(q.id);
+    const isSeen = !!seenMap[q.id];
+    const justDone = pracSessionMarked.has(q.id);
+
+    return `<div class="prac-item ${isSeen ? 'item-seen' : ''}">
+      <div class="q-meta">
+        <span class="badge badge-blue">#${start + idx + 1}</span>
+        <span class="badge badge-amber">${escapeHtml(q.topicName)}</span>
+        ${justDone ? '<span class="badge badge-green">✓ Đã lưu tiến độ (lần sau không lặp)</span>' : (isSeen ? '<span class="badge badge-gray">Đã từng ôn</span>' : '<span class="badge badge-blue">🆕 Câu mới</span>')}
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+          ${mode === 'study' ? `<button class="btn ${isSeen?'btn-success':'btn-outline'}" style="padding:4px 9px;font-size:12px" onclick="markStudyQuestionSeen('${q.id}')">${isSeen ? '✓ Đã ôn' : '+ Đánh dấu đã ôn'}</button>` : ''}
+          <button class="btn btn-ghost" style="padding:4px 9px;font-size:12px" onclick="toggleGlobalFlag('${q.id}')">${isFlag?'🚩 Bỏ dấu':'🚩 Đánh dấu'}</button>
+        </div>
+      </div>
+      <div style="font-weight:600;margin-bottom:10px;white-space:pre-line">${escapeHtml(q.q)}</div>
+      <div class="opt-list">
+        ${q.o.map(([k, txt]) => {
+          let cls = 'opt-btn';
+          if (mode === 'study') {
+            if (k === q.a) cls += ' correct';
+          } else if (picked) {
+            if (k === q.a) cls += ' correct';
+            else if (k === picked && picked !== q.a) cls += ' wrong';
+          }
+          return `<button class="${cls}" onclick="pickPrac('${q.id}','${k}','${q.a}')">
+            <span class="opt-key">${k}</span>
+            <span>${escapeHtml(txt)}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  if (showAll) {
+    document.getElementById('pracPagination').innerHTML = `
+      <button class="btn btn-outline" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Lên đầu trang (Đã hiển thị đủ ${list.length.toLocaleString('vi-VN')} câu)</button>
+    `;
+  } else {
+    let pageOpts = '';
+    for (let p = 1; p <= totalPages; p++) {
+      pageOpts += `<option value="${p}" ${p===pracPage?'selected':''}>Trang ${p}/${totalPages}</option>`;
+    }
+    document.getElementById('pracPagination').innerHTML = `
+      <button class="btn btn-ghost" ${pracPage<=1?'disabled':''} onclick="pracPage--;renderPractice();window.scrollTo(0,0)">← Trang trước</button>
+      <select class="form-control" style="width:auto;padding:8px 12px" onchange="pracPage=parseInt(this.value,10);renderPractice();window.scrollTo(0,0)">${pageOpts}</select>
+      <button class="btn btn-ghost" ${pracPage>=totalPages?'disabled':''} onclick="pracPage++;renderPractice();window.scrollTo(0,0)">Trang sau →</button>
+    `;
+  }
+}
+
+function pickPrac(qid, pickedLetter, correctLetter) {
+  pracAnswers[qid] = pickedLetter;
+  const isOk = (pickedLetter === correctLetter);
+  const seenMap = getUserMeta('pracSeen', {});
+  seenMap[qid] = { ok: isOk, ts: Date.now(), cnt: (seenMap[qid]?.cnt || 0) + 1 };
+  setUserMeta('pracSeen', seenMap);
+
+  const wrongs = new Set(getUserMeta('wrongs', []));
+  if (isOk) wrongs.delete(qid); else wrongs.add(qid);
+  setUserMeta('wrongs', [...wrongs]);
+
+  pracSessionMarked.add(qid);
+  flushCurrentUserPresence(true);
+  schedulePushProgressToCloud();
+  renderPractice();
+}
+
+function markStudyQuestionSeen(qid) {
+  const seenMap = getUserMeta('pracSeen', {});
+  if (seenMap[qid]) {
+    delete seenMap[qid];
+    pracSessionMarked.delete(qid);
+  } else {
+    seenMap[qid] = { ok: true, ts: Date.now(), cnt: 1 };
+    pracSessionMarked.add(qid);
+  }
+  setUserMeta('pracSeen', seenMap);
+  flushCurrentUserPresence(true);
+  schedulePushProgressToCloud();
+  renderPractice();
+}
+
+function markCurrentPageSeen() {
+  if (!currentPracSlice.length) return;
+  const seenMap = getUserMeta('pracSeen', {});
+  const now = Date.now();
+  currentPracSlice.forEach(q => {
+    seenMap[q.id] = { ok: true, ts: now, cnt: (seenMap[q.id]?.cnt || 0) + 1 };
+    pracSessionMarked.add(q.id);
+  });
+  setUserMeta('pracSeen', seenMap);
+  flushCurrentUserPresence(true);
+  schedulePushProgressToCloud();
+  renderPractice();
+}
+
+function toggleGlobalFlag(qid) {
+  const s = new Set(getUserMeta('flags', []));
+  if (s.has(qid)) s.delete(qid); else s.add(qid);
+  setUserMeta('flags', [...s]);
+  schedulePushProgressToCloud();
+  renderPractice();
+}
+
+// ===================== HISTORY & PROFILE EXPORT/IMPORT =====================
+function renderHistory() {
+  const hist = getUserMeta('history', []);
+  const total = hist.length;
+  const passed = hist.filter(h => h.passed).length;
+  const avg = total ? (hist.reduce((s, h) => s + h.score, 0) / total).toFixed(1) : '0';
+  const best = total ? Math.max(...hist.map(h => h.score)) : 0;
+
+  document.getElementById('historyStats').innerHTML = `
+    <div class="stat-box"><div class="lbl">Số lần thi (${escapeHtml(CURRENT_USER.nick)})</div><div class="val">${total}</div></div>
+    <div class="stat-box"><div class="lbl">Tỷ lệ Đạt</div><div class="val" style="color:var(--success)">${total?Math.round(passed/total*100):0}%</div></div>
+    <div class="stat-box"><div class="lbl">Điểm trung bình</div><div class="val">${avg}</div></div>
+    <div class="stat-box"><div class="lbl">Điểm cao nhất</div><div class="val">${best}</div></div>
+  `;
+
+  if (total === 0) {
+    document.getElementById('historyTableWrap').innerHTML = `<div class="alert alert-info">Nickname <strong>${escapeHtml(CURRENT_USER.nick)}</strong> chưa có bài thi nào trên thiết bị này.</div>`;
+    return;
+  }
+  let html = `<table><thead><tr><th>Thời gian</th><th>Chức danh</th><th>Hình thức</th><th>Đúng</th><th>Điểm</th><th>Kết quả</th></tr></thead><tbody>`;
+  hist.forEach(h => {
+    html += `<tr>
+      <td>${escapeHtml(h.date)}</td>
+      <td>${escapeHtml(h.role)}</td>
+      <td>${escapeHtml(h.type)}</td>
+      <td>${h.correct}/${h.total}</td>
+      <td><strong>${h.score}/100</strong></td>
+      <td><span class="badge ${h.passed?'badge-green':'badge-red'}">${h.passed?'ĐẠT':'CHƯA ĐẠT'}</span></td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('historyTableWrap').innerHTML = html;
+}
+
+function clearHistory() {
+  if (confirm(`Xóa toàn bộ lịch sử bài thi của Nickname "${CURRENT_USER.nick}"?`)) {
+    setUserMeta('history', []);
+    flushCurrentUserPresence(true);
+    renderHistory();
+  }
+}
+
+function exportUserProfile() {
+  const data = {
+    type: 'VT4_USER_PROFILE_v3',
+    exportedAt: new Date().toISOString(),
+    nick: CURRENT_USER.nick,
+    slug: CURRENT_USER.slug,
+    pracSeen: getUserMeta('pracSeen', {}),
+    wrongs: getUserMeta('wrongs', []),
+    flags: getUserMeta('flags', []),
+    history: getUserMeta('history', [])
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `hoso_${CURRENT_USER.slug}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importUserProfile(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (obj.type !== 'VT4_USER_PROFILE_v3') throw new Error('Sai định dạng hồ sơ');
+      const mergedSeen = { ...getUserMeta('pracSeen', {}), ...(obj.pracSeen || {}) };
+      setUserMeta('pracSeen', mergedSeen);
+      setUserMeta('wrongs', [...new Set([...getUserMeta('wrongs', []), ...(obj.wrongs || [])])]);
+      setUserMeta('flags', [...new Set([...getUserMeta('flags', []), ...(obj.flags || [])])]);
+      if (Array.isArray(obj.history) && obj.history.length) {
+        setUserMeta('history', [...obj.history, ...getUserMeta('history', [])].slice(0, 100));
+      }
+      flushCurrentUserPresence(true);
+      schedulePushProgressToCloud();
+      renderHistory();
+      renderPractice();
+      alert(`Đã nhập thành công tiến độ ôn tập vào Nickname "${CURRENT_USER.nick}"!`);
+    } catch (e) {
+      alert('File hồ sơ không hợp lệ: ' + e.message);
+    }
+  };
+  reader.readAsText(file);
+  evt.target.value = '';
+}
+
+// ===================== ADMIN GATE, CONFIG, RE-ENCRYPT & EXCEL =====================
+function checkAdminGateState() {
+  const unlocked = Date.now() < ADMIN_UNLOCK_UNTIL;
+  document.getElementById('adminGateCard').style.display = unlocked ? 'none' : 'block';
+  document.getElementById('adminUnlockedArea').style.display = unlocked ? 'block' : 'none';
+}
+
+async function verifyAdminGate() {
+  const inp = document.getElementById('adminVerifyPw');
+  const pw = inp.value.trim();
+  const msg = document.getElementById('adminGateMsg');
+  if (!pw) { msg.innerHTML = `<span style="color:var(--danger)">Vui lòng nhập mật khẩu.</span>`; return; }
+  const h = await sha256Hex(SESSION_PW_SALT + '::' + pw);
+  if (h === SESSION_PW_HASH) {
+    ADMIN_UNLOCK_UNTIL = Date.now() + 10 * 60 * 1000;
+    inp.value = '';
+    msg.innerHTML = '';
+    checkAdminGateState();
+  } else {
+    msg.innerHTML = `<span style="color:var(--danger)">Mật khẩu xác nhận không đúng.</span>`;
+  }
+}
+
+document.getElementById('adminVerifyPw').addEventListener('keydown', e => {
+  if (e.key === 'Enter') verifyAdminGate();
+});
+
+function saveSecurityConfig() {
+  const url = document.getElementById('cfgFirebaseUrl').value.trim().replace(/\/+$/, '');
+  const idle = Math.min(180, Math.max(5, parseInt(document.getElementById('cfgIdleMins').value, 10) || 30));
+  const msg = document.getElementById('cfgStatusMsg');
+  if (url && !/^https:\/\/.+\.firebaseio\.com$|^https:\/\/.+\.firebasedatabase\.app$/i.test(url)) {
+    msg.innerHTML = `<span style="color:var(--danger)">URL không đúng định dạng Firebase Realtime Database (*.firebasedatabase.app hoặc *.firebaseio.com).</span>`;
+    return;
+  }
+  saveLocalConfig({ firebaseUrl: url, idleMinutes: idle });
+  flushCurrentUserPresence(true);
+  msg.innerHTML = `<span style="color:var(--success);font-weight:600">✓ Đã lưu cấu hình trên máy này! Hãy xuất lại file data.enc bên trái nếu muốn áp dụng cho toàn bộ người dùng.</span>`;
+}
+
+async function testFirebaseConnection() {
+  const url = document.getElementById('cfgFirebaseUrl').value.trim().replace(/\/+$/, '');
+  const msg = document.getElementById('cfgStatusMsg');
+  if (!url) { msg.innerHTML = `<span style="color:var(--warning)">Chưa nhập URL Firebase.</span>`; return; }
+  msg.innerHTML = `<span style="color:var(--primary)">Đang kiểm tra kết nối...</span>`;
+  try {
+    const res = await fetch(`${url}/users.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    msg.innerHTML = `<span style="color:var(--success);font-weight:600">✓ Kết nối thành công tới Firebase Realtime Database!</span>`;
+  } catch (e) {
+    msg.innerHTML = `<span style="color:var(--danger)">✗ Không kết nối được (${escapeHtml(e.message)}). Kiểm tra lại URL và Rules đọc/ghi trên Firebase.</span>`;
+  }
+}
+
+function renderBankStats() {
+  let html = `<table><thead><tr><th>Mã chuyên đề</th><th>Tên chuyên đề</th><th>Nhóm</th><th>Số câu hỏi</th></tr></thead><tbody>`;
+  let sum = 0;
+  Object.entries(TOPICS).forEach(([k, v]) => {
+    const cnt = (BANK[k] || []).length;
+    sum += cnt;
+    html += `<tr><td><code>${k}</code></td><td>${escapeHtml(v.name)}</td><td>${v.group}</td><td><strong>${cnt}</strong></td></tr>`;
+  });
+  html += `<tr style="background:#f8fafc;font-weight:800"><td colspan="3">TỔNG CỘNG</td><td>${sum.toLocaleString('vi-VN')} câu</td></tr></tbody></table>`;
+  document.getElementById('bankStatsTable').innerHTML = html;
+}
+
+async function exportEncryptedData() {
+  if (Date.now() >= ADMIN_UNLOCK_UNTIL) { checkAdminGateState(); return; }
+  const p1 = document.getElementById('newEncPw').value.trim();
+  const p2 = document.getElementById('newEncPw2').value.trim();
+  const msg = document.getElementById('encExportMsg');
+  if (p1.length < 8) { msg.innerHTML = `<span style="color:var(--danger)">Mật khẩu mới phải có ít nhất 8 ký tự để đảm bảo bảo mật.</span>`; return; }
+  if (p1 !== p2) { msg.innerHTML = `<span style="color:var(--danger)">Hai lần nhập mật khẩu không khớp.</span>`; return; }
+
+  msg.innerHTML = `<span style="color:var(--primary)">Đang mã hóa AES-256-GCM (310.000 vòng PBKDF2)...</span>`;
+  try {
+    const payload = {
+      version: 2,
+      updatedAt: new Date().toISOString().slice(0, 10),
+      total: countTotalBank(),
+      config: {
+        firebaseUrl: APP_CONFIG.firebaseUrl || '',
+        idleMinutes: APP_CONFIG.idleMinutes || 30
+      },
+      bank: BANK
+    };
+    const encObj = await encryptPayload(payload, p1);
+    const blob = new Blob([JSON.stringify(encObj)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'data.enc';
+    a.click();
+    URL.revokeObjectURL(url);
+    msg.innerHTML = `<span style="color:var(--success);font-weight:600">✓ Đã tải xuống file data.enc mới! Hãy thay thế file này trên GitHub.</span>`;
+  } catch (e) {
+    msg.innerHTML = `<span style="color:var(--danger)">Lỗi mã hóa: ${escapeHtml(e.message)}</span>`;
+  }
+}
+
+async function lockAndWipe() {
+  if (!confirm('Xóa gói data.enc đã lưu offline trên trình duyệt này và quay lại màn hình khóa?')) return;
+  await dbDelete('encryptedPackage');
+  await dbDelete('questionBank');
+  ENC_CACHE = null;
+  lockSession('Đã xóa cache dữ liệu mã hóa trên máy.');
+  fetchRemoteEnc();
+}
+
+function wipeLocalUsers() {
+  if (!confirm('Xóa danh sách Nickname cục bộ trên máy này? (Tiến độ của Nickname hiện tại vẫn giữ cho đến khi bạn xóa cache trình duyệt)')) return;
+  localStorage.removeItem('vt4_user_directory');
+  MERGED_USERS = {};
+  if (CURRENT_USER) flushCurrentUserPresence(true);
+  renderOnlineTab();
+  alert('Đã dọn sạch danh sách Nickname cục bộ.');
+}
+
+// Lazy-load SheetJS for Excel import
+function loadSheetJS() {
+  return new Promise((resolve, reject) => {
+    if (window.XLSX) return resolve();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Không tải được thư viện đọc Excel (cần kết nối mạng).'));
+    document.head.appendChild(s);
+  });
+}
+
+function mapSheetToTopic(sheetName) {
+  const s = sheetName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (s.includes('bai xi')) return 'bai_xi';
+  if (s.includes('silo')) return 'silo_tro';
+  if (s.includes('ldo') || s.includes('tram can') || s.includes('nox')) return 'ldo_n2';
+  if (s.includes('tth') || s.includes('clo') || s.includes('tuan hoan')) return 'tth_clo';
+  if (s.includes('esp')) return 'esp';
+  if (s.includes('fgd')) return 'fgd';
+  if (s.includes('may nghien')) return 'may_nghien';
+  if (s.includes('lo pho')) return 'lo_pho';
+  if (s.includes('may pho')) return 'may_pho';
+  if (s.includes('lo truong')) return 'lo_truong';
+  if (s.includes('may truong')) return 'may_truong';
+  if (s.includes('tklm')) return 'tklm';
+  if (s.includes('tpd')) return 'tpd';
+  if (s.includes('tcd')) return 'tcd';
+  if (s.includes('tkd')) return 'tkd_ci';
+  if (s.includes('ci') || s.includes('tddk')) return 'ci';
+  if (s.includes('hydro') || s.includes('mnk')) return 'hydro_mnk';
+  if (s.includes('atvsld')) return 'atvsld';
+  if (s.includes('athc')) return 'athc';
+  if (s.includes('atd') || s.includes('atđ')) return 'atd';
+  if (s.includes('tong quan')) return 'tong_quan';
+  if (s.includes('vhdn')) return 'vhdn';
+  return null;
+}
+
+function parseExcelOptions(text) {
+  const t = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+  const re = /(?:^|\n)\s*([A-Ea-e])(?:\s*[\.\)\:\-]\s*|\s+)/g;
+  const matches = [...t.matchAll(re)];
+  const keys = ['A','B','C','D','E'];
+  const opts = [];
+  if (matches.length >= 2) {
+    const seen = new Set();
+    matches.forEach((m, i) => {
+      let k = m[1].toUpperCase();
+      if (seen.has(k) && i < keys.length) k = keys[i];
+      seen.add(k);
+      const start = m.index + m[0].length;
+      const end = i + 1 < matches.length ? matches[i+1].index : t.length;
+      opts.push([k, t.slice(start, end).replace(/\s+/g, ' ').trim()]);
+    });
+  } else {
+    t.split('\n').map(x => x.trim()).filter(Boolean).slice(0,5).forEach((l, i) => opts.push([keys[i], l]));
+  }
+  return opts;
+}
+
+async function handleExcelFiles(fileList) {
+  if (Date.now() >= ADMIN_UNLOCK_UNTIL) { checkAdminGateState(); return; }
+  const st = document.getElementById('excelStatus');
+  if (!fileList || !fileList.length) return;
+  st.innerHTML = `<span style="color:var(--primary)">Đang đọc file Excel...</span>`;
+  try {
+    await loadSheetJS();
+    let addedSheets = 0, addedQ = 0;
+    for (const file of fileList) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      for (const sName of wb.SheetNames) {
+        const topicId = mapSheetToTopic(sName);
+        if (!topicId) continue;
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1 });
+        const list = [];
+        for (const r of rows) {
+          if (!r || r.length < 4) continue;
+          const q = String(r[1] || '').replace(/\s+/g, ' ').trim();
+          const oRaw = String(r[2] || '').trim();
+          let aRaw = String(r[3] || '').trim().replace(/^[Đđ](?=\b|[\.\)\:\-\s]|$)/, 'D');
+          if (!q || !oRaw || !aRaw || q.toLowerCase() === 'câu hỏi') continue;
+          const opts = parseExcelOptions(oRaw);
+          const m = aRaw.match(/^\s*([A-Ea-e])(?:\b|[\.\)\:\-\s]|$)/) || aRaw.match(/\b([A-Ea-e])\b/);
+          const ans = m ? m[1].toUpperCase() : null;
+          if (ans && opts.some(x => x[0] === ans)) {
+            list.push({ id: `${topicId}_${list.length + 1}`, q, o: opts, a: ans });
+          }
+        }
+        if (list.length > 0) {
+          BANK[topicId] = list;
+          addedSheets++;
+          addedQ += list.length;
+        }
+      }
+    }
+    initAppUI();
+    st.innerHTML = `<span style="color:var(--success);font-weight:600">✓ Đã cập nhật ${addedSheets} sheet (${addedQ} câu hỏi) vào RAM. Hãy xuất file data.enc mới để lưu lâu dài!</span>`;
+  } catch (e) {
+    st.innerHTML = `<span style="color:var(--danger)">Lỗi: ${escapeHtml(e.message)}</span>`;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+const dz = document.getElementById('excelDrop');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag');
+  handleExcelFiles(e.dataTransfer.files);
+});
+
+boot();
+</script>
+</body>
+</html>
